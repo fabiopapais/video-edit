@@ -292,7 +292,7 @@ def c_atualizar(a):
         raise Erro("Nada foi mudado. " + (f"Estes arquivos foram alterados aqui e na original ao mesmo tempo: {', '.join(x)}" if x else f"O git recusou:\n{(m.stderr or m.stdout).strip()[-900:]}"))
     t = subprocess.run([str(RAIZ / "testes/rodar.sh")], capture_output=True, text=True)
     if t.returncode:
-        git("reset", "-q", "--keep", antes); raise Erro("A versão nova não passou nos testes desta cópia, então voltei para a anterior:\n" + "\n".join(l for l in t.stdout.splitlines() if l.startswith("FAILED"))[-900:])
+        git("reset", "-q", "--keep", antes); raise Erro("A versão nova não passou nos testes desta cópia, então voltei para a anterior:\n" + "\n".join(l for l in t.stdout.splitlines() if l.startswith(("FAILED", "ERROR", "E  ")))[-900:])
     print("Atualizada e testada. Vídeos em andamento: gere a revisão de novo antes de finalizar.")
 
 
