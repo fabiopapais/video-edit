@@ -243,7 +243,7 @@ function montaMusicas() { $('#lista-musicas').innerHTML = D.musicas.map(m => `<d
 function montaMarca() {
   const m = D.marca, c = m?.cores;
   $('#marca-atual').innerHTML = !m ? '' : m.erro ? `<div class="marca"><p>A marca tem algo para corrigir: ${h(m.erro)}</p></div>` : `<div class="marca">${m.logo ? `<img src="${url(m.logo)}" alt="Logo de ${h(m.nome)}">` : ''}<div><h3>${h(m.nome)}</h3><p>${h(m.perfil)}</p></div><span>${Object.entries(c).map(([k, v]) => `<i class="cor" style="background:${h(v)}" title="${h(k)}: ${h(v)}"></i>`).join(' ')}</span></div>`;
-  if (c) { const lum = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).reduce((s, v, i) => s + [.299, .587, .114][i] * v, 0); document.documentElement.style.setProperty('--campo', c.principal); document.documentElement.style.setProperty('--campo-tinta', lum(c.principal) > .58 ? '#141414' : '#ffffff'); if (!montaMarca.ja) { montaMarca.ja = 1; $('#m-nome').value = m.nome; $('#m-perfil').value = m.perfil; $('#m-cor').value = c.principal; $('#m-destaque').value = c.destaque } }
+  if (c) { const lum = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + [.2126, .7152, .0722][i] * v, 0); document.documentElement.style.setProperty('--campo', c.principal); document.documentElement.style.setProperty('--campo-tinta', lum(c.principal) > .184 ? '#141414' : '#ffffff'); if (!montaMarca.ja) { montaMarca.ja = 1; $('#m-nome').value = m.nome; $('#m-perfil').value = m.perfil; $('#m-cor').value = c.principal; $('#m-destaque').value = c.destaque } }
   fraseMarca()
 }
 function fraseMarca() {
