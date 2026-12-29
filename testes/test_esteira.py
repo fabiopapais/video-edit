@@ -5,14 +5,14 @@ import numpy as np
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(RAIZ / "motor"))
-import catalogo, cli, comum, construir, marca, midia, roteiro
+import cli, comum, construir, marca, midia, pagina, roteiro
 
 FALA = "Você comprou um café maravilhoso. Mas esqueceu da moagem. São 3 passos: água, filtro e tempo. Me chama no direct."
 
 
 def poe_marca(pasta, monkeypatch, **dados):
     """Troca a marca só durante o teste; sem 'dados', nenhuma marca."""
-    pasta.mkdir(exist_ok=True); [monkeypatch.setattr(m, "MARCA", pasta) for m in (comum, cli, catalogo)]; (pasta / "marca.json").unlink(missing_ok=True)
+    pasta.mkdir(exist_ok=True); [monkeypatch.setattr(m, "MARCA", pasta) for m in (comum, cli, pagina)]; (pasta / "marca.json").unlink(missing_ok=True)
     if dados: comum.gravar(pasta / "marca.json", dados)
     return pasta
 
@@ -23,7 +23,7 @@ def projeto(tmp_path, monkeypatch):
     d = tmp_path / "p"; (d / "trabalho/comum").mkdir(parents=True); (d / "fotos").mkdir()
     ws = FALA.split(); W = [{"word": w, "start": round(i * .5, 3), "end": round(i * .5 + .4, 3), "p": .9} for i, w in enumerate(ws)]
     dur = len(ws) * .5
-    comum.gravar(d / "pedido.json", {"estilo": "vitral", "sha256": ""})
+    comum.gravar(d / "pedido.json", {"estilo": "karaoke", "sha256": ""})
     comum.gravar(d / "palavras.json", W); comum.gravar(d / "trabalho/palavras-asr.json", W)
     comum.gravar(d / "trabalho/comum/corte-medido.json", {"duracao": dur, "quadros": int(dur * 30), "emendas": [0.0, 2.5, 4.5], "trechos": []})
     comum.gravar(d / "roteiro.json", {"gancho": {"pequena": "Você esqueceu da", "grande": "moagem"}, "virada_em": "moagem", "cenas": [
@@ -89,9 +89,9 @@ def test_estilo_completo(e):
 
 
 def test_sem_marca_nenhuma(projeto, tmp_path, monkeypatch):
-    poe_marca(tmp_path / "marca", monkeypatch); p = projeto; assert p.marca == "sem" and p.selo() == "vitral" and marca.cores()["claro"]
-    comum.confere_marca(None, "vitral"); marca.logos(tmp_path); assert not list(tmp_path.glob("logo-*"))
-    with pytest.raises(comum.Erro, match="configurada"): comum.confere_marca("assinatura", "vitral")
+    poe_marca(tmp_path / "marca", monkeypatch); p = projeto; assert p.marca == "sem" and p.selo() == "karaoke" and marca.cores()["claro"]
+    comum.confere_marca(None, "karaoke"); marca.logos(tmp_path); assert not list(tmp_path.glob("logo-*"))
+    with pytest.raises(comum.Erro, match="configurada"): comum.confere_marca("assinatura", "karaoke")
     with pytest.raises(comum.Erro, match="cores da marca"): comum.confere_marca(None, "marca-viva")
 
 
@@ -121,16 +121,16 @@ def test_marca_com_erro_explica(tmp_path, monkeypatch):
 def test_motor_nao_conhece_marca_nenhuma():
     """O código serve a qualquer marca: o nome e o @ de quem usa só podem existir em marca/."""
     d = comum.ler(RAIZ / "marca/marca.json", {}); proibido = [x for x in (d.get("nome"), d.get("perfil")) if x]
-    for f in [*(RAIZ / "motor").rglob("*.py"), *(RAIZ / "testes").glob("*.py"), *(RAIZ / "guia").glob("*.md"), *RAIZ.glob("*.md")]:
+    for f in [*(RAIZ / "motor").rglob("*.py"), *(RAIZ / "testes").glob("*.py"), *(RAIZ / "guia").glob("*.md"), *RAIZ.glob("*.md"), *RAIZ.glob("*.html")]:
         assert not [x for x in proibido if x in f.read_text()], f
 
 
 def test_marca_combina_com_o_estilo(projeto):
-    p = projeto; assert p.marca == "assinatura" and p.selo() == "vitral"
-    p.pedido["marca"] = "sem"; assert p.marca == "sem" and p.selo() == "vitral-sem-marca"
+    p = projeto; assert p.marca == "assinatura" and p.selo() == "karaoke"
+    p.pedido["marca"] = "sem"; assert p.marca == "sem" and p.selo() == "karaoke-sem-marca"
     muda(p, lambda r: r["cenas"][1].update(marca=True)); R = roteiro.resolver(p)
     assert R["cenas"][1]["marca"] is None and "sem a marca" in R["avisos"][0]
-    for m, e, ok in [("sem", "vitral", 1), ("sem", "classico", 1), ("sem", "marca-viva", 0), ("completa", "vitral", 0), ("assinatura", "minimalista", 0), ("completa", "heditor:impacto", 1)]:
+    for m, e, ok in [("sem", "karaoke", 1), ("sem", "classico", 1), ("sem", "marca-viva", 0), ("completa", "karaoke", 0), ("assinatura", "minimalista", 0), ("completa", "heditor:impacto", 1), ("completa", "heditor:circuito", 1)]:
         if ok: comum.confere_marca(m, e)
         else:
             with pytest.raises(comum.Erro): comum.confere_marca(m, e)
@@ -160,13 +160,45 @@ def test_desenho_do_heditor_entra_na_aprovacao(projeto):
 def test_criar_estilo(tmp_path, monkeypatch):
     import argparse, shutil
     poe_marca(tmp_path / "marca", monkeypatch, nome="Teste")
-    shutil.copytree(RAIZ / "estilos", tmp_path / "estilos"); [monkeypatch.setattr(m, "ESTILOS", tmp_path / "estilos") for m in (comum, cli, construir, catalogo)]
-    a = lambda **k: argparse.Namespace(**{**dict(id="junino", base="vitral", marca="sem", nome=None, resumo=None, bom_para=None, letra=None, musica=None), **k})
+    shutil.copytree(RAIZ / "estilos", tmp_path / "estilos"); [monkeypatch.setattr(m, "ESTILOS", tmp_path / "estilos") for m in (comum, cli, construir, pagina)]
+    a = lambda **k: argparse.Namespace(**{**dict(id="junino", base="karaoke", marca="sem", nome=None, resumo=None, bom_para=None, letra=None, musica=None), **k})
     cli.c_criar_estilo(a()); assert construir.tema("junino").ID == "junino" and comum.dados_estilo("junino")["marca"] == "sem"
-    assert "junino" in catalogo.gerar().read_text()
+    assert "junino" in [x["id"] for x in pagina.catalogo()]
     for k in (dict(), dict(id="Festa Junina"), dict(id="x1", marca="completa"), dict(id="cinema"), dict(id="x2", base="nada"), dict(id="x3", letra="nada.ttf"), dict(id="x4", base="junino", marca="assinatura")):
         with pytest.raises(comum.Erro): cli.c_criar_estilo(a(**k))
     assert not (tmp_path / "estilos/x3").exists()
+
+
+def test_pagina_esta_em_dia():
+    """guia/pagina/dados.js é o que a página mostra antes da instalação. Refazer: ~/.heditor/venv/bin/python motor/pagina.py"""
+    D = json.loads(pagina.MODELO.read_text().removeprefix("window.MODELO=").rstrip().rstrip(";")); agora = {e["id"]: e for e in pagina.modelo()["estilos"]}
+    assert D["musicas"] == pagina.musicas() and all(agora[e["id"]] == e for e in D["estilos"])
+    assert all((RAIZ / e["foto"]).exists() for e in D["estilos"] if e["situacao"] == "pronto")   # todo estilo pronto tem prévia
+
+
+def test_painel_mostra_os_projetos(projeto, tmp_path, monkeypatch):
+    v = tmp_path / "videos"; (v / "2026-01-02-cafe/2-pronto").mkdir(parents=True); (v / "2026-01-01-antigo").mkdir(); e = tmp_path / "entrada"; e.mkdir(); (e / "novo.MP4").touch(); (e / "LEIA-ME.md").touch()
+    for m in (comum, pagina): monkeypatch.setattr(m, "VIDEOS", v)
+    monkeypatch.setattr(pagina, "ENTRADA", e); monkeypatch.setattr(pagina, "PAINEL", v / "painel.js")
+    comum.gravar(v / "2026-01-02-cafe/pedido.json", {"estilo": "karaoke"}); (v / "2026-01-02-cafe/2-pronto/2026-01-02-cafe-karaoke.mp4").touch(); comum.gravar(v / "2026-01-01-antigo/pedido.json", {"estilo": "vitral"})   # estilo retirado
+    pagina.gerar("2026-01-02-cafe"); D = json.loads((v / "painel.js").read_text().removeprefix("window.PAINEL=").rstrip().rstrip(";")); P = {p["id"]: p for p in D["projetos"]}
+    assert D["videos"] == ["novo.MP4"] and D["abrir"] == "2026-01-02-cafe" and D["marca"]["nome"] == "Teste"
+    assert P["2026-01-02-cafe"]["estado"] == "pronto" and P["2026-01-02-cafe"]["prontos"][0]["nome"] == "karaoke" and "retirado" in P["2026-01-01-antigo"]["estilo"]
+    with pytest.raises(comum.Erro, match="foi retirado"): comum.confere_estilo("vitral")
+
+
+def test_desenhos_cabem_na_area_segura():
+    """Nos desenhos com base em tela.py: título, conteúdo e legenda entre y=270 e y=1570, sem um cobrir o outro."""
+    import importlib.util; sys.path.insert(0, str(RAIZ / "motor/desenhos")); import tela
+    for i, d in comum.estilos_heditor().items():
+        f = RAIZ / "motor/desenhos" / f"{i}.py"
+        if d["situacao"] != "pronto" or not f.exists() or "from tela" not in f.read_text(): continue
+        s = importlib.util.spec_from_file_location("d_" + i.replace("-", "_"), f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+        T = next(x for x in vars(m).values() if isinstance(x, type) and issubclass(x, tela.Tela) and x is not tela.Tela); assert T.ID == i and {"fundo", "letra", "destaque"} <= set(d["capa"])
+        lx, ly, lw, lh = T.LEGENDA["caixa"]; assert ly + lh <= 1570 and lx >= 0 and lx + lw <= 1080, i
+        for n, a in T.ONDE.items():
+            for k in ("titulo", "quadro"): x, y, w, h = a[k]; assert y >= 270 and y + h <= ly and x >= 0 and x + w <= 1080, (i, n, k)
+            t, q = a["titulo"], a["quadro"]; assert n == "so" or t[1] + t[3] <= q[1] or t[0] + t[2] <= q[0] or q[0] + q[2] <= t[0], (i, n)
 
 
 def test_motivos_em_portugues():

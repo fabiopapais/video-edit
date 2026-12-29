@@ -17,7 +17,7 @@ STUB_HEDITOR = '''"""Gerado pela esteira: roda o desenho deste vídeo (desenho.p
 import importlib.util, os, sys
 from pathlib import Path
 WORK = Path(__file__).resolve().parent
-sys.path[:0] = [os.environ["HEDITOR_KIT"], str(WORK)]
+sys.path[:0] = [os.environ["HEDITOR_KIT"], {motor!r} + "/desenhos", str(WORK)]
 import reelkit as rk
 rk.VOICE_CHAIN = "anull"
 s = importlib.util.spec_from_file_location("desenho", WORK / "desenho.py")
@@ -47,7 +47,7 @@ def desenho(p):
             for f in modelo(p.estilo).parent.glob("*"):
                 if f.is_file() and f.name != "build.py": shutil.copy(f, d / f.name)
         shutil.copy(modelo(p.estilo), d / "desenho.py")
-    if not (d / "capa.json").exists(): gravar(d / "capa.json", {"fundo": "#101418", "letra": "Geist-VF.ttf", "peso": 900, "caixa": False, "cor": "#ffffff", "destaque": "#ffd84d", "contorno": "#101418", "logo": "escuro"})
+    if not (d / "capa.json").exists(): gravar(d / "capa.json", {"fundo": "#101418", "letra": "Geist-VF.ttf", "peso": 900, "caixa": False, "cor": "#ffffff", "destaque": "#ffd84d", "contorno": "#101418", "logo": "escuro", **dados_estilo(p.estilo).get("capa", {})})
     return d
 
 
@@ -99,7 +99,7 @@ def preparar(p, estilo=None):
         if marca == "sem" or not da_marca.letra(): o["fonte"] = E.get("letra_sem_marca")   # marca sem letra própria: fica a do estilo
         o["final_generico"] = marca == "sem" and not E.get("final_proprio")
     gravar(w / "obra.json", o)
-    (w / "build.py").write_text(STUB_HEDITOR if sob else STUB.format(motor=str(RAIZ / "motor")))
+    (w / "build.py").write_text((STUB_HEDITOR if sob else STUB).format(motor=str(RAIZ / "motor")))
     return w
 
 

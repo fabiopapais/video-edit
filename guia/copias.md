@@ -13,7 +13,7 @@ O que é da marca fica em arquivos que a original não tem. Por isso atualizar n
 | --- | --- |
 | `marca/` (menos `LEIA-ME.md`): logo, cores, letra, regras, amostras | `motor/`, `esteira`, `instalar.sh` |
 | `estilos/<estilo criado só para ela>/` | os estilos da casa |
-| `entrada/`, `videos/`, `archive/` (nem vão para o GitHub) | `guia/`, `testes/`, `README.md`, `REGRAS.md`, `CLAUDE.md` |
+| `entrada/`, `videos/`, `archive/` (nem vão para o GitHub) | `guia/`, `testes/`, `README.md`, `comece-aqui.html`, `REGRAS.md`, `CLAUDE.md` |
 
 ## Criar uma cópia de marca
 

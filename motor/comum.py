@@ -115,7 +115,7 @@ class Projeto:
         return "logo, @ e cores da marca; letra do estilo" if self.marca == "completa" else "logo e @ da marca; letra e cores do estilo"
 
     def selo(self, estilo=None):
-        """Nome de pasta e de arquivo do estilo (ex.: heditor-impacto, vitral-sem-marca)."""
+        """Nome de pasta e de arquivo do estilo (ex.: heditor-impacto, karaoke-sem-marca)."""
         e = estilo or self.estilo
         return e.replace(":", "-") + ("-sem-marca" if self.pedido.get("marca") == "sem" and marca_de(e) != "sem" else "")
 
@@ -168,13 +168,27 @@ def estilos_heditor():
     return {i: d for i, d in ler(ESTILOS / "heditor.json").items() if (pasta / f"{i}.md").exists()}
 
 
+def prontos():
+    """Todos os estilos que saem sem desenho sob medida: os da casa e os do heditor já desenhados."""
+    return [*estilos(), *(f"heditor:{i}" for i, d in estilos_heditor().items() if d["situacao"] == "pronto")]
+
+
+RETIRADOS = ("vitral", "litoral", "suspense")   # eram só testes; projetos antigos ainda podem citar
+
+
 def dados_estilo(e):
     if e.startswith("heditor:"):
         d = estilos_heditor().get(e[8:])
         if not d: raise Erro(f"O heditor instalado não tem o estilo '{e[8:]}'.")
-        return {"nome": f"{d['nome']} (heditor)", "resumo": d["resumo"], "bom_para": d["bom_para"], "motor": "heditor", "musica": d.get("musica", "sem"), "marca": d.get("marca", "assinatura"), "situacao": d["situacao"]}
+        return {"nome": f"{d['nome']} (heditor)", "resumo": d["resumo"], "bom_para": d["bom_para"], "motor": "heditor", "musica": d.get("musica", "sem"), "marca": d.get("marca", "assinatura"), "situacao": d["situacao"], "capa": d.get("capa", {})}
+    if e in RETIRADOS and e not in estilos(): raise Erro(f"O estilo {e} foi retirado da esteira. Os vídeos já prontos continuam guardados; para refazer, escolha outro com ./esteira estilo <projeto> <estilo>.")
     if e not in estilos(): raise Erro(f"Não existe o estilo '{e}'. Da casa: {', '.join(estilos())}. Do heditor: rode ./esteira estilos --heditor.")
     return estilos()[e]
+
+
+def foto_do_estilo(e):
+    """Imagem neutra do estilo, que vem com a esteira."""
+    return ESTILOS / "heditor" / f"{e[8:]}.jpg" if e.startswith("heditor:") else ESTILOS / e / "amostra.jpg"
 
 
 def confere_estilo(e):

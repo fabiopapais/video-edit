@@ -20,11 +20,21 @@ def video(p, w, f):
     out.append(("Voz no tempo certo", abs(k / 8) <= 20, f"desvio de {k / 8:.0f} ms"))
     # imagem: o movimento do rosto no final contra o corte
     fx = ler(p.comum / "rosto.json")["faces"]; cx = int(np.median([a["x"] for a in fx]) * 270); cy = int(np.median([a["y"] for a in fx]) * 480)
-    desce = round(ler(w / "plan.json").get("camera_desce", 0) / 4)   # desenhos que mudam a câmera de lugar dizem quanto
-    def mov(a, dy=0):
-        v = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(a), "-t", str(C["duracao"]), "-vf", "scale=270:480,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout, "u1").reshape(-1, 480, 270).astype("f4")
-        r = v[:, max(0, cy + dy - 40):cy + dy + 60, max(0, cx - 32):cx + 32]; m = np.abs(np.diff(r, axis=0)).mean((1, 2)); return np.minimum(m, np.percentile(m, 92))
-    a, b = mov(p.comum / "camera-src.mp4"), mov(f, desce); n = min(len(a), len(b)); r = {s: float(np.corrcoef(a[8:n - 8], b[8 + s:n - 8 + s])[0, 1]) for s in range(-6, 7)}; s = max(r, key=r.get)
+    P = ler(w / "plan.json"); desce = round(P.get("camera_desce", 0) / 4)   # desenhos que mudam a câmera de lugar dizem quanto
+    def quadros(a): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(a), "-t", str(C["duracao"]), "-vf", "scale=270:480,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout, "u1").reshape(-1, 480, 270).astype("f4")
+    def mov(v, x, y, z=1.0):
+        r = v[:, max(0, round(y - 40 * z)):round(y + 60 * z), max(0, round(x - 32 * z)):round(x + 32 * z)]; m = np.abs(np.diff(r, axis=0)).mean((1, 2)); return np.minimum(m, np.percentile(m, 92))
+    A, B = quadros(p.comum / "camera-src.mp4"), quadros(f)
+    if P.get("camera"):   # a pessoa muda de lugar e de tamanho: compara cena a cena, cada uma na sua posição
+        pa, pb = [], {s: [] for s in range(-6, 7)}; nz = lambda m: (m - m.mean()) / (m.std() + 1e-6)
+        for c in P["camera"]:
+            i, j = round(c["de"] * FPS) + 8, min(round(c["ate"] * FPS), len(A), len(B)) - 8
+            if j - i < 24: continue
+            pa.append(nz(mov(A[i:j], cx, cy))); [pb[s].append(nz(mov(B[i + s:j + s], c["x"] / 4 + cx * c["z"], c["y"] / 4 + cy * c["z"], c["z"]))) for s in pb]
+        r = {s: float(np.corrcoef(np.concatenate(pa), np.concatenate(pb[s]))[0, 1]) for s in pb} if pa else {0: 0.0}
+    else:
+        a, b = mov(A, cx, cy), mov(B, cx, cy + desce); n = min(len(a), len(b)); r = {s: float(np.corrcoef(a[8:n - 8], b[8 + s:n - 8 + s])[0, 1]) for s in range(-6, 7)}
+    s = max(r, key=r.get)
     out.append(("Imagem no tempo certo", True if s == 0 else None if r[s] < .5 else False, f"desvio de {s} quadros (semelhança {r[s]:.2f})"))
     A = ler(w / "qa/asr-check.json", {})
     if A: out.append(("Fala entendida mesmo com a música", bool(A["pass"]), f"{A['master.wav']['similarity']:.0%} das palavras reconhecidas; só com a voz, {A['voice-master.wav']['similarity']:.0%}"))

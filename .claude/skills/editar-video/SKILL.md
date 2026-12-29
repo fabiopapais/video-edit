@@ -14,10 +14,11 @@ Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: tr
 1. Rode `./esteira status`. Se já houver projeto desse vídeo, continue de onde parou.
 2. Leia `REGRAS.md` e, se existirem, `marca/marca.json` e `marca/REGRAS.md`.
 3. Falta o vídeo? Peça para colocar em `entrada/`. Se houver só um arquivo novo lá, use-o.
-4. Falta o estilo? Mostre `./esteira estilos` em poucas palavras, aponte `estilos/catalogo.html` e recomende um pelo assunto. É a única pergunta obrigatória; música, fotos e textos têm padrão.
+   O pedido pode vir da página `comece-aqui.html`, já com vídeo, estilo, música e marca: siga como está escrito. "Abre a página da esteira" é `./esteira abrir`.
+4. Falta o estilo? Mostre `./esteira estilos` em poucas palavras, abra a página com `./esteira abrir` (as prévias estão lá) e recomende um pelo assunto. É a única pergunta obrigatória; música, fotos e textos têm padrão.
    Se a pessoa quiser mais opções, `./esteira estilos --heditor` lista os do heditor; leia `heditor.md` (nesta pasta) antes de usar um. Estilo que não existe: skill `criar-estilo`.
    Marca: sem pedido, fica o padrão do estilo. "Sem logo", "neutro" pedem `--marca sem`. Sem marca configurada, os vídeos já saem neutros; se a pessoa quiser logo, siga `marca/LEIA-ME.md`.
-5. `./esteira novo "entrada/arquivo.mp4" --estilo vitral --nome "assunto curto" --instrucoes "o que a pessoa pediu"` (`--musica 126`, `--musica minha.mp3` ou `--musica sem`, se pedirem).
+5. `./esteira novo "entrada/arquivo.mp4" --estilo circuito --nome "assunto curto" --instrucoes "o que a pessoa pediu"` (`--musica 126`, `--musica minha.mp3` ou `--musica sem`, se pedirem).
 
 ## Etapa 1: corte e plano
 
@@ -49,7 +50,7 @@ Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: tr
 - capa com rosto agradável, olhos abertos. Se não, escolha outro tempo em `capas-possiveis.jpg` e ponha em `roteiro.json` → `capa.tempo`.
 Corrija e gere de novo. Para olhar outros instantes: `./esteira quadros <projeto> 3.2,8,14.5`.
 
-**6. Pedir o ok e parar.** Dê o caminho completo de `1-para-aprovar/revisao.html` (`./esteira abrir <projeto>` abre no navegador) e um resumo curto:
+**6. Pedir o ok e parar.** Rode `./esteira abrir <projeto>`, que mostra a revisão na página da esteira, e dê um resumo curto:
 - de quanto para quanto ficou, o que saiu e por quê;
 - os tempos que a pessoa deve **ouvir** (emendas e palavras duvidosas);
 - o plano da tela, cena por cena, em uma linha cada; a música.
@@ -61,7 +62,7 @@ Pergunte se aprova o corte e o plano. Não avance por conta própria.
 1. Com o ok: `./esteira aprovar <projeto> --disse "frase da pessoa"`. Se o corte, as palavras ou o roteiro mudarem depois, a esteira exige nova revisão.
 2. `./esteira finalizar <projeto>` em segundo plano.
 3. Olhe a folha de quadros e a capa finais. Leia o relatório: item `FALHOU` precisa ser resolvido; `CONFERIR` precisa ser olhado por você.
-4. Entregue: caminho do vídeo e da capa, o que foi cortado, o que foi verificado, o que falhou (se falhou) e os tempos que a pessoa deve ouvir.
+4. `./esteira abrir <projeto>` mostra o vídeo pronto. Entregue: caminho do vídeo e da capa, o que foi cortado, o que foi verificado, o que falhou (se falhou) e os tempos que a pessoa deve ouvir.
 
 ## Depois
 

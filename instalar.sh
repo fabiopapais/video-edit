@@ -8,7 +8,7 @@ diz() { printf '\n== %s\n' "$*"; }
 para() { printf '\nPARE: %s\n' "$*" >&2; exit 1; }
 
 diz "Conferindo programas do sistema"
-case "$(uname)" in MINGW*|MSYS*|CYGWIN*) para "este terminal é do Windows, e a esteira roda dentro do Ubuntu (WSL). Siga guia/windows.md." ;; esac
+case "$(uname)" in MINGW*|MSYS*|CYGWIN*) para "este terminal é do Windows, e a esteira roda dentro do Ubuntu (WSL). Abra comece-aqui.html e siga a parte do Windows." ;; esac
 if grep -qi microsoft /proc/version 2>/dev/null && [[ "$AQUI" == /mnt/* ]]; then
   para "a pasta está no disco do Windows ($AQUI), onde tudo fica muito lento. Copie-a para dentro do Ubuntu e rode de lá:
   cp -r \"$AQUI\" ~/video-edit && cd ~/video-edit && ./instalar.sh"
@@ -64,4 +64,4 @@ diz "Modelo de transcrição (3 GB, fica neste computador)"
 diz "Conferência"
 chmod +x "$AQUI/esteira"
 "$AQUI/esteira" checar
-echo; echo "Pronto. Coloque um vídeo em entrada/, abra o Claude nesta pasta e peça para editar."
+echo; echo "Pronto. Abra o Claude nesta pasta e diga: abre a página da esteira."

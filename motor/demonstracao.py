@@ -1,7 +1,8 @@
 """Demonstração sem vídeo: uma pessoa desenhada "fala" um texto pronto, e o estilo é montado de verdade em cima dela.
-Serve para ver a marca aplicada, para as imagens do catálogo e para conferir o motor depois de uma mudança."""
-import shutil, tempfile
+Serve para ver a marca aplicada, para as prévias da página e para conferir o motor depois de uma mudança."""
+import atexit, functools, shutil, tempfile
 from comum import *
+import construir
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -34,6 +35,16 @@ def pessoa():
     sala = sala.filter(ImageFilter.GaussianBlur(9)); sala.paste(so, (0, 0), so); return sala, so
 
 
+@functools.lru_cache
+def midia_pronta(dur):
+    """Câmera, recorte e voz da pessoa desenhada; feitos uma vez e usados em todos os estilos."""
+    d = Path(tempfile.mkdtemp(prefix="demonstracao.")); atexit.register(shutil.rmtree, d, True); com, so = pessoa(); com.save(d / "com.png"); so.save(d / "so.png"); so.getchannel("A").save(d / "mascara.png")
+    laco = lambda f, *o: rodar(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", FPS, "-i", d / f, "-t", dur, *o]); x264 = ("-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p")
+    laco("com.png", *x264, d / "camera-hd.mp4"); shutil.copy(d / "camera-hd.mp4", d / "camera-src.mp4"); laco("mascara.png", *x264, d / "matte-person.mp4")
+    laco("so.png", "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-crf", "20", "-b:v", "0", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", d / "camera-alpha.webm")
+    rodar(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anoisesrc=a=0.01:r={SR}:d={dur}", "-ac", "1", d / "voice-raw.wav"]); return d
+
+
 def projeto(d, estilo, marca):
     """Projeto completo em 'd', como se o corte já tivesse sido feito."""
     c = d / "trabalho/comum"; c.mkdir(parents=True); (d / "fotos").mkdir(); ws = FALA.split(); W, t = [], .1
@@ -46,25 +57,39 @@ def projeto(d, estilo, marca):
     for f in (d / "palavras.json", d / "trabalho/palavras-asr.json"): gravar(f, W)
     gravar(d / "roteiro.json", ROTEIRO); gravar(c / "corte-medido.json", {"duracao": dur, "quadros": round(dur * FPS), "original_s": dur, "emendas": emendas, "trechos": [], "pausas_longas": []})
     gravar(c / "rosto.json", {"faces": [{"t": round(i * .2, 1), "x": ROSTO[0] / 1080, "y": ROSTO[1] / 1920} for i in range(int(dur * 5) + 1)], "topo": [TOPO] * (int(dur * 5) + 1), "passo": .2})
-    com, so = pessoa(); com.save(c / "com.png"); so.save(c / "so.png")
-    laco = lambda f, *o: rodar(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", FPS, "-i", c / f, "-t", dur, *o])
-    laco("com.png", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", c / "camera-hd.mp4"); shutil.copy(c / "camera-hd.mp4", c / "camera-src.mp4")
-    laco("so.png", "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-crf", "20", "-b:v", "0", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", c / "camera-alpha.webm")
-    rodar(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anoisesrc=a=0.01:r={SR}:d={dur}", "-ac", "1", c / "voice-raw.wav"])
+    for f in midia_pronta(dur).iterdir(): os.link(f, c / f.name)
     return Projeto(str(d))
 
 
+def _monta(w, estilo):
+    """Só a página, sem misturar som. Os do heditor rodam à parte, porque cada desenho mexe na biblioteca comum."""
+    if estilo.startswith("heditor:"): rodar([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import build; build.build('none', 0)", w], env={**os.environ, "HEDITOR_KIT": str(KIT)})
+    else: construir.montar(w)
+
+
+MARCA_DE_EXEMPLO = {"nome": "Sua Marca", "descricao": "O que você faz", "perfil": "@suamarca", "cores": {"principal": "#1f4e79", "destaque": "#e4572e"}}
+
+
 def gerar(estilo, marca=None, amostra=False):
-    """Folha com a capa, três momentos e o encerramento. Devolve o caminho da imagem."""
-    import capa, cli, construir, roteiro
+    """Folha com a capa, três momentos e o encerramento. Devolve o caminho da imagem. Com 'amostra', vira a imagem do estilo na página
+    da esteira: em marca/amostras/ quando há marca configurada; sem marca, a neutra, com uma marca inventada."""
+    import comum
+    if not amostra or (MARCA / "marca.json").exists(): return _gerar(estilo, marca, MARCA / "amostras" / f"{estilo.replace(':', '-')}.jpg" if amostra else None)
+    t = Path(tempfile.mkdtemp(prefix="demonstracao.")); gravar(t / "marca.json", MARCA_DE_EXEMPLO); antes, comum.MARCA = comum.MARCA, t
+    try: return _gerar(estilo, marca, foto_do_estilo(estilo))
+    finally: comum.MARCA = antes; shutil.rmtree(t, ignore_errors=True)
+
+
+def _gerar(estilo, marca, s):
+    import capa, cli, roteiro
     confere_marca(marca, estilo); d = Path(tempfile.mkdtemp(prefix="demonstracao."))
     try:
-        p = projeto(d / "p", estilo, marca); w = construir.preparar(p); construir.montar(w); shutil.copy(p.comum / "voice-raw.wav", w / "composition/assets/master.wav"); dur = ler(w / "plan.json")["duration"]
+        p = projeto(d / "p", estilo, marca); w = construir.preparar(p); _monta(w, estilo); shutil.copy(p.comum / "voice-raw.wav", w / "composition/assets/master.wav"); dur = ler(w / "plan.json")["duration"]
         cli.exige(cli.heditor("lint", w), "A conferência da página"); C = roteiro.resolver(p)["cenas"]
-        ts = [round(x, 2) for x in (C[1]["palavras"][0]["t"] + .5, C[2]["itens"][-1]["t"] + .35, (C[3]["marca"] or C[3]["t0"]) + 1.2, dur - .4)]   # palavra grande, lista, logo, fim
+        ts = [round(x, 2) for x in (C[1]["palavras"][0]["t"] + .4, C[2]["itens"][-1]["t"] + .35, (C[3]["marca"] or C[3]["t0"]) + 1.2, dur - .4)]   # palavra grande, lista, logo, fim
         cli._quadros(p, w, ts, d / "q"); capa.fazer(p, d / "capa.jpg"); fs = [d / "capa.jpg", *(d / "q" / f"{t:06.2f}.jpg" for t in ts)]
         o = Image.new("RGB", (364 * len(fs) - 4, 640), "#ffffff")
         for i, f in enumerate(fs): o.paste(Image.open(f).convert("RGB").resize((360, 640), Image.LANCZOS), (364 * i, 0))
-        s = (ESTILOS / estilo / "amostra.jpg") if amostra else VIDEOS / "demonstracao" / f"{estilo}{'-sem-marca' if marca == 'sem' else ''}.jpg"
+        s = s or VIDEOS / "demonstracao" / f"{estilo.replace(':', '-')}{'-sem-marca' if marca == 'sem' else ''}.jpg"
         s.parent.mkdir(parents=True, exist_ok=True); o.save(s, quality=88); return s
     finally: shutil.rmtree(d, ignore_errors=True)

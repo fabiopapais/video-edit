@@ -10,6 +10,8 @@ Para quem for mexer no código. O uso normal não precisa disto.
 5. **Som** (`trilha`): alinha a subida da música com a virada do vídeo. A mixagem é transcrita e comparada com a voz limpa; onde a música atrapalha, ela abaixa só ali.
 6. **Conferência** (`verificar`): formato, duração, decodificação, volume, pico, sincronia de voz e de imagem, fala entendida, legendas.
 
+7. **Página** (`pagina`): a cada comando, refaz `videos/painel.js` com projetos, entrada e marca. `comece-aqui.html` lê esse arquivo e o fixo `guia/pagina/dados.js`; não há servidor.
+
 ## Dependências
 
 - [heditor](https://github.com/pycodebr/heditor), versão fixada em `instalar.sh`. A esteira usa os comandos `produce`, `lint`, `preview`, `render` e `asr-check` e adapta dois trechos ao rodar, sem alterar os arquivos dele: o recorte da pessoa nas emendas (`midia.pessoa`) e o limitador de som em ffmpeg antigo (`acabamento.py`).
@@ -25,5 +27,5 @@ Uma etapa pesada por vez, garantido por `videos/.ocupado`. Os temporários do re
 - Uma pessoa por vídeo, com o rosto visível o tempo todo, até 15 minutos, fala em português.
 - O recorte da pessoa pode falhar em cabelo ou roupa da mesma cor do fundo. O estilo `classico` não usa recorte.
 - Vídeo deitado aproxima muito o rosto; no `karaoke`, as palavras atrás da cabeça são desligadas nesse caso.
-- Testada em Linux (Ubuntu 22.04 e um Ubuntu 24.04 limpo). No Windows, só pelo WSL, e ainda sem teste em um computador com Windows de verdade: `guia/windows.md`.
-- Dos estilos do heditor, só `nativo` e `impacto` foram feitos até o vídeo final. Os outros dependem do desenho de cada vídeo.
+- Testada em Linux (Ubuntu 22.04 e um Ubuntu 24.04 limpo). No Windows, só pelo WSL, e ainda sem teste em um computador com Windows de verdade.
+- Dos estilos do heditor que saem prontos, foram até o vídeo final `nativo`, `impacto`, `circuito` e `stories`. Os outros seis usam a mesma base e foram conferidos em quadros parados de uma gravação real, não em movimento.

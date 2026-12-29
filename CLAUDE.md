@@ -9,10 +9,12 @@ Antes de cada vídeo, leia `REGRAS.md` e, se existirem, `marca/marca.json` (de q
 ## Fluxo
 
 0. **Pedido:** vídeo em `entrada/` + estilo + instruções.
-1. **Para aprovar:** corte, silêncios retirados e plano do que aparece. Termina com a página `1-para-aprovar/revisao.html` e **para, esperando o ok**.
+1. **Para aprovar:** corte, silêncios retirados e plano do que aparece. Termina com a revisão aberta na página (`./esteira abrir <projeto>`) e **para, esperando o ok**.
 2. **Pronto:** vídeo, capa e relatório em `2-pronto/`.
 
 `./esteira --help` lista os comandos; `./esteira status` mostra em que pé está cada projeto.
+
+`comece-aqui.html` é a interface da pessoa: pedido, revisão, vídeos prontos, estilos, marca, instalação e ajuda. `./esteira abrir [projeto]` abre no navegador. Ela se atualiza sozinha a cada comando. Mande a pessoa para lá, em vez de listar caminhos de arquivo. Instrução nova para quem usa entra nessa página, não em outro texto.
 
 ## Nunca
 
@@ -27,11 +29,11 @@ Antes de cada vídeo, leia `REGRAS.md` e, se existirem, `marca/marca.json` (de q
 
 ## Onde as coisas estão
 
-- `motor/`: código. `cli.py` (comandos), `marca.py` (lê a marca), `midia.py` (transcrição, corte, recorte da pessoa), `roteiro.py` (valida o plano), `palco.py`/`karaoke.py`/`classico.py` (três motores de tela), `construir.py`, `trilha.py`, `capa.py`, `revisao.py`, `verificar.py`, `demonstracao.py`.
+- `motor/`: código. `cli.py` (comandos), `marca.py` (lê a marca), `midia.py` (transcrição, corte, recorte da pessoa), `roteiro.py` (valida o plano), `palco.py`/`karaoke.py`/`classico.py` (três motores de tela), `construir.py`, `trilha.py`, `capa.py`, `revisao.py`, `verificar.py`, `demonstracao.py`, `pagina.py` (dados de `comece-aqui.html`).
 - `estilos/<id>/`: `estilo.json` + `tema.py`. Para criar um: `guia/novo-estilo.md`.
-- `estilos/heditor.json`: estilos do heditor em português; `motor/desenhos/`: os que já saem prontos. Uso: `.claude/skills/editar-video/heditor.md`.
+- `estilos/heditor.json`: estilos do heditor em português; `motor/desenhos/`: os que já saem prontos, quase todos sobre a base `tela.py`. Uso: `.claude/skills/editar-video/heditor.md`.
 - `marca/`: tudo o que é de quem usa. Como preencher: `marca/LEIA-ME.md`.
-- Depois de mexer em `motor/` ou `estilos/`: `./testes/rodar.sh` e `./esteira demonstracao`.
+- Depois de mexer em `motor/` ou `estilos/`: `./testes/rodar.sh` e `./esteira demonstracao`. Se mudou nome, resumo ou prévia de estilo: `~/.heditor/venv/bin/python motor/pagina.py`.
 
 Quando a pessoa corrigir algo que vale para os próximos vídeos, acrescente uma linha em `marca/REGRAS.md`.
 

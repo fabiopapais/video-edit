@@ -210,10 +210,8 @@ def c_criar_estilo(a):
 
 
 def c_abrir(a):
-    """Abre a página de revisão, os vídeos prontos ou o catálogo no programa do computador (inclusive pelo Windows)."""
-    if a.projeto: p = Projeto(a.projeto); f = p.pronto if list(p.pronto.glob("*.mp4")) and p.aprovado() else p.aprovar / "revisao.html"
-    else: import catalogo; f = catalogo.gerar()
-    if not f.exists(): raise Erro("Ainda não há nada para abrir neste projeto.")
+    """Abre a página da esteira no navegador (inclusive no Windows), já no projeto pedido."""
+    import pagina; f = pagina.gerar(Projeto(a.projeto).nome if a.projeto else None)
     if shutil.which("wslpath"):
         w = rodar(["wslpath", "-w", f]).stdout.strip(); subprocess.run(["explorer.exe", w], capture_output=True); print(f"Se não abriu sozinho, cole este endereço no Explorador de Arquivos do Windows:\n{w}"); return
     x = next((c for c in ("xdg-open", "open") if shutil.which(c)), None)
@@ -261,15 +259,14 @@ def c_minha_marca(a):
 def c_demonstracao(a):
     """Um estilo com a marca atual, sobre uma pessoa desenhada: não precisa de vídeo nenhum."""
     import demonstracao
-    es = [a.estilo] if a.estilo else list(estilos())
+    es = [confere_estilo(a.estilo)] if a.estilo else prontos()
     for e in es:
-        if e not in estilos(): raise Erro(f"A demonstração vale para os estilos da casa: {', '.join(estilos())}.")
+        if e not in prontos(): raise Erro(f"A demonstração vale para os estilos que saem prontos: {', '.join(prontos())}.")
         try: f = demonstracao.gerar(e, a.marca, a.amostra)
         except Erro as x:
             if a.estilo: raise
             print(f"{e}: {x}"); continue
         print(f"{e}: {f}", flush=True)
-    if a.amostra: import catalogo; print(f"Catálogo: {catalogo.gerar()}")
 
 
 def c_atualizar(a):
@@ -305,24 +302,23 @@ def c_capa(a):
 
 
 def c_amostra(a):
-    """Atualiza a imagem do estilo no catálogo com quadros da revisão deste projeto."""
+    """Troca a prévia do estilo por quadros da revisão deste projeto."""
     from PIL import Image
-    import catalogo
     p = Projeto(a.projeto); q = sorted((p.aprovar / "quadros").glob("*.jpg"))
     if len(q) < 4: raise Erro("Rode ./esteira revisao antes.")
     if a.tempos: q = [min(q, key=lambda f: abs(float(f.stem) - float(t))) for t in a.tempos.split(",")]
     else: q = [q[1], q[len(q) // 3], q[2 * len(q) // 3]]
     fs = [p.aprovar / "capa.jpg", *q]; o = Image.new("RGB", (364 * len(fs) - 4, 640), "#fff8f2")
     for i, f in enumerate(fs): o.paste(Image.open(f).convert("RGB").resize((360, 640), Image.LANCZOS), (364 * i, 0))
-    if p.estilo not in estilos() or p.pedido.get("marca"): raise Erro("A amostra do catálogo é só para estilos da casa, com a marca no padrão do estilo.")
-    d = MARCA / "amostras" / f"{p.estilo}.jpg" if (MARCA / "marca.json").exists() else ESTILOS / p.estilo / "amostra.jpg"; d.parent.mkdir(exist_ok=True); o.save(d, quality=86); print(f"Amostra de {p.estilo} atualizada.\nCatálogo: {catalogo.gerar()}")
+    if p.estilo not in prontos() or p.pedido.get("marca"): raise Erro("A prévia é só para estilos que saem prontos, com a marca no padrão do estilo.")
+    d = MARCA / "amostras" / f"{p.selo()}.jpg" if (MARCA / "marca.json").exists() else foto_do_estilo(p.estilo); d.parent.mkdir(exist_ok=True); o.save(d, quality=86); print(f"Prévia de {p.estilo} atualizada: {d}")
 
 
 def c_status(a):
-    n = 0
+    import pagina; n = 0
     for f in sorted(VIDEOS.glob("*/pedido.json")):
         p = Projeto(f.parent); n += 1; v = sorted(x.name for x in p.pronto.glob("*.mp4")) if p.pronto.exists() else []
-        e = "pronto" if v else "aprovado, falta finalizar" if (p.dir / "aprovacao.json").exists() and p.aprovado() else "esperando aprovação" if (p.aprovar / "revisao.html").exists() else "falta o roteiro" if p.f_palavras.exists() else "falta cortar" if p.f_corte.exists() else "falta transcrever"
+        e = pagina.estado(p)[1]
         tam = sum(x.stat().st_size for x in p.trab.rglob("*") if x.is_file() and x.stat().st_nlink == 1) / 1e6
         print(f"{p.nome}: {e} (estilo {p.estilo}; {tam:.0f} MB de trabalho)" + "".join(f"\n    {x}" for x in v))
     if not n: print("Nenhum projeto ainda. Coloque um vídeo em entrada/ e peça ao Claude para editar.")
@@ -357,7 +353,7 @@ def c_checar(a):
     except Erro as e: ruim = str(e)
     t("navegador do render", not ruim, ruim + ". No Ubuntu: sudo apt-get install -y libnss3 libatomic1")
     m = re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text()) if Path("/proc/meminfo").exists() else None; gb = int(m[1]) / 1e6 if m else 16
-    if gb < 7.5: print(f"AVISO   memória: {gb:.0f} GB disponíveis para a esteira; o ideal é 8 ou mais. No Windows, veja 'Memória' em guia/windows.md")
+    if gb < 7.5: print(f"AVISO   memória: {gb:.0f} GB disponíveis para a esteira; o ideal é 8 ou mais. No Windows, veja 'Memória' em comece-aqui.html")
     import marca
     if not marca.existe(): print("--      marca: nenhuma configurada (opcional); os vídeos saem sem logo")
     else:
@@ -381,18 +377,22 @@ def main():
     c("revisao", c_revisao, "etapa 1: gera a página para aprovar", P); c("quadros", c_quadros, "mostra quadros em tempos escolhidos", P, (["tempos"], {"help": "ex.: 1.2,5,9.8"}))
     c("aprovar", c_aprovar, "registra o ok do usuário", P, (["--disse"], {"required": True, "help": "o que o usuário respondeu"})); c("finalizar", c_finalizar, "etapa 2: vídeo, capa e relatório", P)
     c("estilo", c_estilo, "troca o estilo mantendo corte e roteiro", P, (["estilo"], {}), (["--musica"], {}), M); c("marca", c_marca, "muda quanto da marca aparece", P, (["marca"], {"choices": list(MARCAS)})); c("musica", c_musica, "troca a música", P, (["musica"], {})); c("capa", c_capa, "refaz só a capa", P); c("limpar", c_limpar, "apaga arquivos intermediários", P, (["--sim"], {"action": "store_true"}))
-    c("amostra", c_amostra, "atualiza a imagem do estilo no catálogo", P, (["--tempos"], {"help": "ex.: 2.6,9,21"}))
+    c("amostra", c_amostra, "troca a prévia do estilo por quadros deste projeto", P, (["--tempos"], {"help": "ex.: 2.6,9,21"}))
     c("criar-estilo", c_criar_estilo, "copia um estilo da casa para virar outro", (["id"], {}), (["--base"], {"required": True}), M, *[([f"--{x}"], {}) for x in ("nome", "resumo", "bom-para", "letra", "musica")])
     c("minha-marca", c_minha_marca, "configura a sua marca: nome, @, cores, logo e letra", *[([f"--{x}"], {"help": h}) for x, h in (("nome", None), ("descricao", "ex.: Cafés especiais"), ("perfil", "ex.: @cafedaserra"), ("cor", "cor principal, ex.: #1f4e79"), ("destaque", "segunda cor"), ("logo", "SVG ou PNG sem fundo"), ("logo-escuro", "versão para fundo escuro"), ("letra", "arquivo .ttf ou .otf"))])
-    c("demonstracao", c_demonstracao, "mostra um estilo com a sua marca, sem precisar de vídeo", (["estilo"], {"nargs": "?"}), M, (["--amostra"], {"action": "store_true", "help": "usa como imagem do catálogo"}))
+    c("demonstracao", c_demonstracao, "mostra um estilo com a sua marca, sem precisar de vídeo", (["estilo"], {"nargs": "?"}), M, (["--amostra"], {"action": "store_true", "help": "usa como prévia do estilo na página"}))
     c("atualizar", c_atualizar, "traz as melhorias da esteira original", (["--ver"], {"action": "store_true", "help": "só lista as novidades"}))
-    c("abrir", c_abrir, "abre a revisão ou os vídeos prontos (sem projeto: o catálogo)", (["projeto"], {"nargs": "?"}))
+    c("abrir", c_abrir, "abre a página da esteira no navegador, no projeto se houver um", (["projeto"], {"nargs": "?"}))
     a = q.parse_args()
     try:
         if a.cmd in ("transcrever", "cortar", "revisao", "quadros", "finalizar", "capa", "demonstracao"):
             with vez(): return a.fn(a) or 0
         return a.fn(a) or 0
     except Erro as e: print(f"\nPARE: {e}", file=sys.stderr); return 1
+    finally:
+        if a.cmd not in ("abrir", "checar", "estilos", "conferir"):
+            try: import pagina; pagina.gerar()   # a página aberta no navegador se atualiza sozinha
+            except Exception: pass   # a página nunca atrapalha um comando
 
 
 if __name__ == "__main__":

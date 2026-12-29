@@ -2,7 +2,7 @@
 
 Sem nada aqui, os vídeos saem sem logo, com as cores e letras de cada estilo.
 
-**O jeito fácil:** coloque o logo em `entrada/` e diga ao Claude: "configura a minha marca". Ele pergunta o que faltar e mostra como fica em cada estilo, sem precisar de vídeo.
+**O jeito fácil:** abra `comece-aqui.html`, seção "Minha marca", preencha e cole o pedido no Claude. Este texto é o detalhe técnico.
 
 Só o **nome** é obrigatório. O resto a esteira completa:
 
@@ -45,4 +45,4 @@ Fica nesta pasta. Os caminhos são a partir dela.
 | `logos` | `horizontal` (comprido), `horizontal_descricao` (com a profissão), `central` (empilhado), `nome`, `simbolo`, `marcador` (sinal das listas), `avatar` (PNG quadrado). As quatro primeiras aceitam `_fundo_escuro` |
 | `animacao` | vídeo em pé de 4 s com o logo, sobre a cor `claro`; o logo fica acima do meio |
 
-Também ficam nesta pasta as regras da marca (`REGRAS.md`) e as imagens do catálogo com ela (`amostras/`). Assim, atualizar a esteira nunca mexe no que é seu.
+Também ficam nesta pasta as regras da marca (`REGRAS.md`) e as prévias dos estilos com ela (`amostras/`). Assim, atualizar a esteira nunca mexe no que é seu.

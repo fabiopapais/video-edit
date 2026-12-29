@@ -5,7 +5,7 @@ Um estilo é uma pasta em `estilos/<id>/` com `estilo.json` e `tema.py`. O rotei
 O caminho mais curto: partir do estilo mais parecido, trocar cores, fundos e formas, e rodar em um projeto que já existe. O Claude faz isso com a skill `criar-estilo`.
 
 ```bash
-./esteira criar-estilo meu-estilo --base vitral --marca sem --nome "Meu estilo" --letra Fredoka-VF.ttf
+./esteira criar-estilo meu-estilo --base karaoke --marca sem --nome "Meu estilo" --letra Fredoka-VF.ttf
 ./esteira estilo <projeto> meu-estilo
 ./esteira quadros <projeto> 1,3,5.2,12        # olhar antes de tudo
 ./esteira revisao <projeto>
@@ -15,7 +15,7 @@ O caminho mais curto: partir do estilo mais parecido, trocar cores, fundos e for
 
 | Campo | O que é |
 | --- | --- |
-| `nome`, `resumo`, `bom_para` | aparecem no catálogo |
+| `nome`, `resumo`, `bom_para` | aparecem na página |
 | `motor` | `palco` (pessoa recortada sobre cenário, palavras atrás da cabeça), `karaoke` (fala inteira gigante) ou `classico` (imagem real) |
 | `musica` | número de `musicas/catalogo.json` ou `sem` |
 | `marca` | `completa` (logo, @, letra e cores), `assinatura` (logo, @ e letra; cores do estilo) ou `sem` |
@@ -41,6 +41,10 @@ No `karaoke` basta `CORES`. No `classico`, `CSS` com `:root{--claro:…;--destaq
 
 Cenários desenhados por código ficam em `arte.py`, que grava imagens em `arte/`. Guarde os dois: o programa e a imagem.
 
+## Estilo com a pessoa em uma janela
+
+Os estilos `heditor:<id>` ficam em `motor/desenhos/<id>.py`, sobre a base `tela.py`. Cada um diz onde ficam a pessoa, o título, o conteúdo e a legenda, em três arranjos (`fala`, `lista`, `so`), e muda formas e entradas. `revista.py` é o exemplo mais curto. O que é preciso registrar está em `.claude/skills/editar-video/heditor.md`.
+
 ## Logos
 
 Os nomes são sempre estes, seja qual for a marca. A esteira cria os que faltarem.
@@ -62,4 +66,5 @@ Com `-escuro` no fim (`logo-central-escuro.svg`), a versão para fundo escuro. E
 - Contraste: as letras precisam ser lidas no celular ao sol. Olhe cada fundo com texto claro e escuro. A frase de cima (`.chapeu`) pode continuar na tela quando o fundo muda de clima: dê a ela contorno, ou troque a cor em `troca()`, como em `minimalista`.
 - Nada de logo, personagem ou música de terceiros.
 - Teste com um roteiro que tenha lista de 1 e de 4 itens, item `certo`/`errado`, palavra comprida ("responsabilidade"), palavra com cedilha, mensagem, foto e logo.
-- Depois rode `./testes/rodar.sh`, atualize a amostra do catálogo com `./esteira amostra <projeto>` e só então faça um vídeo completo.
+- Depois rode `./testes/rodar.sh`, atualize a prévia com `./esteira amostra <projeto>` e só então faça um vídeo completo.
+- Na original, depois de mudar nome, resumo ou prévia: `~/.heditor/venv/bin/python motor/pagina.py`, que refaz `guia/pagina/dados.js`.

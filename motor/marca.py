@@ -157,7 +157,7 @@ def para_heditor(pasta, sem=False):
     return {"name": D["nome"], "handle": perfil(), "lang": D.get("idioma", "pt"), "colors": {a: c[b] for a, b in q.items()}, "logo": str(comum.MARCA / av) if av and av.lower().endswith(".png") else str(vazio)}
 
 
-# ---- páginas da esteira (revisão e catálogo)
+# ---- páginas da esteira (a revisão)
 def pagina_css(raiz):
     """Cores e letra das páginas que a pessoa abre no navegador; 'raiz' é o caminho até a pasta da esteira."""
     c, l = cores(), letra(); s = c["claro"]

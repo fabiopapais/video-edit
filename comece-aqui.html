@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esteira de vídeos</title>
+<!-- A interface da esteira: abra este arquivo no navegador. Os dados vêm de guia/pagina/dados.js e de videos/painel.js (motor/pagina.py). -->
+<style>
+@font-face{font-family:Geist;src:url(guia/pagina/Geist-VF.ttf);font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--papel:light-dark(#fff,#141414);--tinta:light-dark(#141414,#f3f3f1);--fraca:light-dark(#5b5b58,#a9a9a4);--linha:light-dark(#dededb,#343432);--bloco:light-dark(#f3f3f0,#1f1f1e);--campo:#ffd83d;--campo-tinta:#141414;--ok:light-dark(#0b7a43,#5fd89a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px);font-weight:750}h2{font-size:clamp(28px,3.4vw,38px);font-weight:720}h3{font-size:21px;font-weight:680;letter-spacing:-.015em}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit}ul,ol{margin:0;padding-left:1.2em}li+li{margin-top:.45em}
+.faixa{padding:clamp(40px,5vw,72px) max(5vw,18px)}.dentro{max-width:1240px;margin:0 auto}.faixa+.faixa{border-top:1px solid var(--linha)}
+.topo-secao{display:grid;gap:10px;margin-bottom:28px}.fraco{color:var(--fraca)}
+nav{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:1px solid var(--linha)}
+nav{padding:0 max(calc(5vw - 12px),6px)}nav div{max-width:1264px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;padding:15px 12px;text-decoration:none;font-size:16px;font-weight:560}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+button,.botao{font:600 16px/1.2 Geist,system-ui,sans-serif;min-height:46px;padding:11px 20px;border:0;border-radius:10px;background:var(--tinta);color:var(--papel);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.leve,.botao.leve{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}button:hover,.botao:hover{opacity:.86}
+:focus-visible{outline:3px solid light-dark(#1668e3,#7db4ff);outline-offset:2px}
+input,select,textarea{font:16px/1.4 Geist,system-ui,sans-serif;width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--tinta)}
+label{display:grid;gap:6px;font-weight:600;font-size:16px}label small{font-weight:400}small{font-size:15px}
+/* pedido */
+#pedido{background:var(--campo);color:var(--campo-tinta)}#pedido .dentro{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(28px,5vw,76px);align-items:center}
+#pedido p{font-size:19px;margin-top:14px}.campos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 18px}.campos .todo{grid-column:1/-1}#pedido .campos :is(input,select){border-color:transparent}
+.frase{background:#141414;color:#fff;border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}.frase q{quotes:none;font-size:18px;line-height:1.45;overflow-wrap:anywhere}.frase button{background:var(--campo);color:var(--campo-tinta)}#pedido .frase+p{font-size:16px;margin-top:12px}
+.celular{aspect-ratio:9/16;border-radius:34px;border:9px solid #141414;background:#141414 0 0/auto 100% no-repeat;box-shadow:0 26px 50px rgba(0,0,0,.24);display:grid;place-items:center;color:#fff;text-align:center;padding:24px;font-size:16px}
+.legenda-celular{text-align:center;font-size:16px;margin-top:14px;font-weight:600}
+/* projetos */
+.projeto{display:grid;grid-template-columns:104px 1fr auto;gap:22px;align-items:center;padding:20px 0;border-top:1px solid var(--linha)}.projeto:last-child{border-bottom:1px solid var(--linha)}
+.capa{width:104px;aspect-ratio:9/16;border-radius:10px;object-fit:cover;background:var(--bloco);display:block}.acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.selo{display:inline-block;font-size:15px;font-weight:620;padding:3px 10px;border-radius:20px;background:var(--bloco)}.selo.aprovar{background:var(--campo);color:var(--campo-tinta)}.selo.pronto{color:var(--ok)}
+.vazio{background:var(--bloco);border-radius:16px;padding:26px}
+/* estilos */
+.barra{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.barra input{max-width:380px}
+.estilos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:36px 28px;margin-top:28px}
+.estilo{display:grid;gap:12px;align-content:start}.estilo.escolhido img{box-shadow:0 0 0 5px var(--campo)}.tira{overflow-x:auto;border-radius:10px;padding:0;background:none;min-height:0;display:block;cursor:zoom-in}.tira:hover{opacity:1}.tira img{display:block;width:100%;border-radius:10px}
+.estilo .linha{display:flex;justify-content:space-between;gap:14px;align-items:start}.estilo p{font-size:16px}.estilo button:not(.tira){flex:none}
+details{border-top:1px solid var(--linha);margin-top:36px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--linha)}summary{cursor:pointer;padding:18px 0;font-weight:640;font-size:18px}details>div{padding-bottom:22px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:4px 28px}.lista button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 0;border-top:1px solid var(--linha);font-size:16px;line-height:1.45}.lista button:hover b{text-decoration:underline}.lista button:focus-visible{outline:3px solid #1668e3}
+/* músicas */
+.musica{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr) 300px;gap:20px;align-items:center;padding:12px 0;border-top:1px solid var(--linha)}audio{width:100%;height:40px}
+.dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,5vw,72px)}.dupla>*{align-content:start}
+.marca{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--bloco);border-radius:16px;padding:20px 24px;margin-bottom:28px}.marca img{height:56px;max-width:240px;object-fit:contain;background:#fff;border-radius:8px;padding:8px}.cor{display:inline-block;width:34px;height:34px;border-radius:50%;border:1px solid var(--linha)}
+input[type=color]{padding:4px;cursor:pointer}
+.exemplos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 32px}.exemplos button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--linha);font-size:17px}.exemplos button:focus-visible{outline:3px solid #1668e3}.exemplos i{font-style:normal;color:var(--fraca);font-size:15px;flex:none}
+/* instalar */
+.abas{display:flex;gap:8px;margin-bottom:22px}.abas button[aria-selected=false]{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px var(--linha)}
+.passos{counter-reset:p;list-style:none;padding:0;display:grid;gap:26px;max-width:820px}.passos>li{counter-increment:p;margin:0;display:grid;gap:10px;padding-left:52px;position:relative}.passos>li::before{content:counter(p);position:absolute;left:0;top:-3px;width:36px;height:36px;border-radius:50%;background:var(--campo);color:var(--campo-tinta);font-weight:700;display:grid;place-items:center}
+.frase,.codigo pre{box-shadow:inset 0 0 0 1px light-dark(transparent,#3a3a38)}.codigo{position:relative}.codigo pre{margin:0;background:#141414;color:#f3f3f1;border-radius:12px;padding:16px 104px 16px 18px;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}.codigo button{position:absolute;right:8px;top:8px;min-height:36px;padding:7px 14px;font-size:15px;background:#fff;color:#141414}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:var(--bloco);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+dialog{border:0;padding:0;background:var(--papel);color:var(--tinta);border-radius:16px;width:min(1180px,94vw);max-width:none;max-height:94vh;box-shadow:0 30px 90px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(0,0,0,.6)}
+.janela{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:94vh}.janela header{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--linha)}.janela main{overflow:auto}.janela iframe{width:100%;height:70vh;border:0;display:block;background:#fff}.janela footer{padding:16px 20px;border-top:1px solid var(--linha);display:flex;gap:12px;align-items:center;flex-wrap:wrap}.janela footer input{flex:1 1 260px;width:auto}
+.versoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;padding:22px}.versoes video{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px}.versoes p{font-size:15px;margin-top:8px;overflow-wrap:anywhere}
+#ampliada{width:100%;display:block}
+#aviso{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#141414;color:#fff;border-radius:12px;padding:14px 22px;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 10px 30px rgba(0,0,0,.35)}#aviso.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:860px){#pedido .dentro{grid-template-columns:1fr}.lado{width:210px;margin:0 auto}.dupla{grid-template-columns:1fr}.musica{grid-template-columns:1fr;gap:4px}}
+@media(max-width:620px){.campos{grid-template-columns:1fr}.frase{grid-template-columns:1fr}.projeto{grid-template-columns:72px 1fr;gap:16px}.capa{width:72px}.acoes{grid-column:1/-1;justify-content:start}.tira img{width:560px;max-width:none}.passos>li{padding-left:0;padding-top:46px}.passos>li::before{top:0}.codigo pre{padding:56px 18px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Seções"><div><a href="#pedido">Pedir um vídeo</a><a href="#videos">Meus vídeos</a><a href="#estilos">Estilos</a><a href="#musicas">Músicas</a><a href="#marca">Minha marca</a><a href="#pedir">O que dá para pedir</a><a href="#instalar">Instalar</a><a href="#ajuda">Ajuda</a></div></nav>
+
+<section class="faixa" id="pedido"><div class="dentro">
+  <div>
+    <h1>Do vídeo cru ao Reel pronto</h1>
+    <p>Monte o pedido aqui, copie e cole no Claude. Ele corta, legenda, desenha a tela, põe a música e faz a capa. Nada vira vídeo final sem o seu ok.</p>
+    <div class="campos">
+      <label for="f-video" id="l-video">Vídeo <span></span></label>
+      <label for="f-estilo">Estilo <select id="f-estilo"></select></label>
+      <label for="f-musica">Música <select id="f-musica"></select></label>
+      <label for="f-marca">Sua marca <select id="f-marca"></select></label>
+      <label for="f-obs" class="todo">Algo mais? <input id="f-obs" placeholder="Opcional. Ex.: tira a parte em que eu falo do preço"></label>
+    </div>
+    <div class="frase"><q id="frase"></q><button id="copiar-pedido">Copiar pedido</button></div>
+    <p>Cole no Claude, aberto na pasta da esteira. <a href="#instalar" id="falta-instalar">Ainda não instalou?</a></p>
+  </div>
+  <div class="lado"><div class="celular" id="celular" role="img"></div><div class="legenda-celular" id="legenda-celular"></div></div>
+</div></section>
+
+<section class="faixa" id="videos"><div class="dentro">
+  <div class="topo-secao"><h2>Meus vídeos</h2><p class="fraco">Esta lista se atualiza sozinha enquanto o Claude trabalha.</p></div>
+  <div id="lista-projetos"></div>
+</div></section>
+
+<section class="faixa" id="estilos"><div class="dentro">
+  <div class="topo-secao"><h2>Estilos</h2><p>Em cada prévia: a capa, uma palavra de impacto, uma lista, o logo e o encerramento. Clique para ampliar. O corte aprovado é reaproveitado, então dá para pedir o mesmo vídeo em mais de um estilo.</p></div>
+  <div class="barra"><input id="busca" type="search" placeholder="Buscar: aula, calmo, lista, história..." aria-label="Buscar estilo"><span class="fraco" id="conta"></span></div>
+  <div class="estilos" id="grade"></div>
+  <details id="d-medida"><summary>Mais estilos, desenhados para cada vídeo</summary><div><p style="margin-bottom:16px">O Claude faz a tela do zero para o seu vídeo. Fica único, mas demora bem mais. Clique em um para usá-lo no pedido.</p><div class="lista" id="medida"></div></div></details>
+  <details id="d-material"><summary>Estilos que precisam de material seu</summary><div><div class="lista" id="material"></div></div></details>
+  <details><summary>Quero um estilo que não existe</summary><div><p>Descreva o clima e o Claude cria: “quero um estilo de festa junina, com a marca” ou “um estilo de jornal antigo, sem logo”. Ele fica guardado para os próximos vídeos e aparece aqui.</p></div></details>
+</div></section>
+
+<section class="faixa" id="musicas"><div class="dentro">
+  <div class="topo-secao"><h2>Músicas</h2><p>Qualquer uma vai com qualquer estilo. Também dá para usar um arquivo seu, colocado em <code>entrada/</code>, ou nenhuma. Se uma faixa não tocar, ela ainda não foi baixada: baixa sozinha no primeiro uso.</p></div>
+  <div id="lista-musicas"></div>
+</div></section>
+
+<section class="faixa" id="marca"><div class="dentro">
+  <div class="topo-secao"><h2>Minha marca</h2><p>Opcional. Com ela, os vídeos levam o seu logo, o seu @ e a sua letra. Sem ela, saem com as cores e letras de cada estilo. Só o nome é obrigatório: com uma cor, as outras são calculadas, e sem logo o nome entra escrito.</p></div>
+  <div id="marca-atual"></div>
+  <div class="campos">
+    <label for="m-nome">Nome <input id="m-nome" placeholder="Café da Serra"></label>
+    <label for="m-perfil">@ <input id="m-perfil" placeholder="@cafedaserra"></label>
+    <label for="m-desc">O que você faz <input id="m-desc" placeholder="Cafés especiais"></label>
+    <label for="m-logo">Arquivo do logo, em entrada/ <input id="m-logo" placeholder="logo.svg ou logo.png sem fundo"></label>
+    <label for="m-cor">Cor principal <input type="color" id="m-cor" value="#1f4e79"></label>
+    <label for="m-destaque">Cor de destaque <input type="color" id="m-destaque" value="#e4572e"></label>
+  </div>
+  <div class="frase"><q id="frase-marca"></q><button id="copiar-marca">Copiar pedido</button></div>
+  <p class="fraco" style="margin-top:14px">O Claude mostra como fica em cada estilo sem precisar de vídeo. Para mais de uma marca, peça “cria uma cópia da esteira para a marca tal”.</p>
+</div></section>
+
+<section class="faixa" id="pedir"><div class="dentro">
+  <div class="topo-secao"><h2>O que dá para pedir</h2><p>Fale do seu jeito. Clique em um exemplo para copiar.</p></div>
+  <div class="exemplos" id="exemplos"></div>
+</div></section>
+
+<section class="faixa" id="instalar"><div class="dentro">
+  <div class="topo-secao"><h2>Instalar</h2><p>Uma vez só. Baixa cerca de 6 GB. Precisa de 16 GB de memória, uns 12 GB livres para instalar e mais 5 GB por vídeo.</p></div>
+  <div class="abas" role="tablist"><button role="tab" id="t-win" aria-controls="p-win" aria-selected="true">Windows</button><button role="tab" id="t-lin" aria-controls="p-lin" aria-selected="false">Linux</button></div>
+  <div id="p-win" role="tabpanel" aria-labelledby="t-win">
+    <p style="margin-bottom:26px">A esteira roda dentro do WSL, o Ubuntu que a Microsoft oferece no Windows 11 e no Windows 10 atualizado. Você não instala Python, Node nem ffmpeg no Windows. A instalação foi testada em um Ubuntu limpo, igual ao do WSL, mas ainda não em um computador com Windows de verdade.</p>
+    <ol class="passos">
+      <li><h3>Ubuntu</h3><p>Clique com o botão direito no menu Iniciar, abra <b>Terminal (Administrador)</b> e rode:</p><div class="codigo"><pre>wsl --install -d Ubuntu-24.04</pre></div><p>Reinicie se ele pedir. Abra o <b>Ubuntu</b> pelo menu Iniciar e crie um usuário e uma senha. A senha não aparece enquanto você digita; é normal.</p></li>
+      <li><h3>Programas do sistema</h3><p>No Ubuntu. Pede a senha do passo anterior:</p><div class="codigo"><pre>sudo apt-get update && sudo apt-get install -y curl git ffmpeg python3-venv libnss3 libegl1 libgles2 libatomic1</pre></div></li>
+      <li><h3>Esteira</h3><div class="codigo"><pre>cd ~ && git clone https://github.com/fabiopapais/video-edit.git
+cd video-edit && ./instalar.sh</pre></div><p>No fim precisa aparecer “Tudo certo”. Não use uma pasta dentro de <code>/mnt/c</code>, o disco do Windows: fica muito lento, e o instalador recusa.</p></li>
+      <li><h3>Claude Code, também no Ubuntu</h3><div class="codigo"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div><p>Feche e abra o Ubuntu de novo.</p></li>
+      <li><h3>Usar</h3><p>Abra o Ubuntu e rode o comando abaixo. Depois diga: “abre a página da esteira”.</p><div class="codigo"><pre>cd ~/video-edit && claude</pre></div><p>Para colocar vídeos, cole este endereço no Explorador de Arquivos, com o seu usuário, e arraste o arquivo para lá: <code>\\wsl.localhost\Ubuntu-24.04\home\SEU-USUARIO\video-edit\entrada</code></p></li>
+    </ol>
+  </div>
+  <div id="p-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
+    <ol class="passos">
+      <li><h3>Esteira</h3><div class="codigo"><pre>git clone https://github.com/fabiopapais/video-edit.git
+cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema, o instalador mostra o comando. No fim precisa aparecer “Tudo certo”.</p></li>
+      <li><h3>Claude Code</h3><div class="codigo"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div></li>
+      <li><h3>Usar</h3><p>Rode o comando abaixo e diga: “abre a página da esteira”.</p><div class="codigo"><pre>cd video-edit && claude</pre></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="faixa" id="ajuda"><div class="dentro">
+  <div class="topo-secao"><h2>Ajuda</h2></div>
+  <div class="dupla">
+    <div><h3>Do pedido ao vídeo</h3><ol style="margin-top:12px">
+      <li><b>Coloque o vídeo em <code>entrada/</code>.</b> Use o arquivo original do celular, não o que passou pelo WhatsApp.</li>
+      <li><b>Cole o pedido no Claude.</b> A transcrição e o corte levam alguns minutos.</li>
+      <li><b>Aprove o corte e o plano.</b> A revisão aparece em Meus vídeos: o vídeo já cortado, o que saiu, os pontos para ouvir e imagens da tela.</li>
+      <li><b>Receba o vídeo</b>, com a capa e um relatório do que foi conferido. O Claude mede o som, mas não ouve: escute antes de postar.</li></ol></div>
+    <div><h3>Para gravar bem</h3><ul style="margin-top:12px">
+      <li>Uma pessoa, falando para a câmera, com o rosto sempre visível.</li>
+      <li>Em pé, de preferência. Deitado funciona, mas o rosto fica bem mais próximo.</li>
+      <li>Errou? Pare um segundo e repita a frase inteira. A esteira acha as repetições.</li>
+      <li>Deixe um espaço acima da cabeça: é onde entram as palavras grandes.</li>
+      <li>Até 15 minutos de gravação. O ideal é o vídeo final ter menos de 90 segundos.</li></ul></div>
+    <div><h3>Se algo der errado</h3><ul style="margin-top:12px">
+      <li>Diga ao Claude: “deu erro, veja o que aconteceu”. Nada do que já foi entregue é apagado.</li>
+      <li><b>O render para no meio ou aparece “Killed”:</b> faltou memória. Feche programas pesados e tente de novo.</li>
+      <li><b>Falta espaço:</b> peça “limpa os arquivos intermediários”. Vídeos prontos, capas e originais ficam.</li>
+      <li><b>Memória no Windows:</b> o WSL usa metade da memória do computador. Para dar mais, crie o arquivo <code>C:\Users\SEU-NOME\.wslconfig</code> com as linhas <code>[wsl2]</code> e <code>memory=12GB</code>, rode <code>wsl --shutdown</code> no Terminal do Windows e abra o Ubuntu de novo.</li>
+      <li><b>“WSL não encontrado” ou erro de virtualização:</b> ative a virtualização na BIOS e atualize o Windows.</li></ul></div>
+    <div><h3>O que sai do computador</h3><p style="margin-top:12px">O vídeo e a voz ficam no computador para transcrever, cortar e renderizar. O Claude lê a transcrição e vê alguns quadros parados para montar o plano.</p>
+      <h3 style="margin-top:28px">Onde fica cada coisa</h3><ul style="margin-top:12px"><li><code>entrada/</code>: vídeos crus, fotos e músicas que você coloca</li><li><code>videos/</code>: um projeto por vídeo, com o pronto em <code>2-pronto/</code></li><li><code>marca/</code>: logo, cores, letra e as suas regras</li></ul><p style="margin-top:12px">Vídeos e músicas não vão para o GitHub: faça uma cópia de segurança à parte.</p></div>
+  </div>
+</div></section>
+
+<dialog id="janela"><div class="janela"><header><h3 id="j-titulo"></h3><button class="leve" id="fechar">Fechar</button></header><main id="j-corpo"></main><footer id="j-pe"></footer></div></dialog>
+<div id="aviso" role="status"></div>
+
+<script src="guia/pagina/dados.js"></script>
+<script src="videos/painel.js" onerror="window.PAINEL=null"></script>
+<script>
+{
+const $ = s => document.querySelector(s), h = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), url = p => h(p.split('/').map(encodeURIComponent).join('/'));
+const EXEMPLOS = ['Que estilos combinam com este vídeo?', 'Troca a música por uma mais calma', 'Refaz no estilo karaokê', 'Faz uma versão sem a marca', 'Coloca a foto produto.jpg quando eu falo do preço', 'Muda o texto da capa', 'Tira a palavra tal da tela', 'Escreve "me chama no direct" no final', 'Nunca escreva o nome da loja em maiúsculas', 'Limpa os arquivos intermediários', 'Em que pé está o meu vídeo?', 'Atualiza a esteira'];
+let D, escolha = {estilo: ''}, quadro = 0;
+const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
+const est = () => D.estilos.find(e => e.id === $('#f-estilo').value) || D.estilos[0], apelido = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const nomeEstilo = e => apelido(e.nome) === e.id ? e.nome : `${e.nome} (${e.id})`, musica = id => D.musicas.find(m => m.id === id);
+
+function avisa(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), 2200) }
+async function copia(t) {
+  try { await navigator.clipboard.writeText(t) } catch { const c = document.createElement('textarea'); c.value = t; (document.querySelector('dialog[open]') || document.body).append(c); c.select(); document.execCommand('copy'); c.remove() }
+  avisa('Copiado. Agora cole no Claude.')
+}
+const opcoes = (el, xs, v) => { el.innerHTML = xs.map(([a, b]) => `<option value="${h(a)}">${h(b)}</option>`).join(''); if (xs.some(x => x[0] === v)) el.value = v };
+
+/* pedido */
+function montaPedido() {
+  const v = $('#f-video')?.value || '', alvo = $('#l-video span');
+  if (D.videos?.length) { alvo.outerHTML = '<span><select id="f-video"></select></span>'; opcoes($('#f-video'), D.videos.map(x => [x, x]), v) }
+  else alvo.outerHTML = `<span><input id="f-video" placeholder="Coloque em entrada/ e escreva o nome: cafe.mp4" value="${h(v)}"></span>`;
+  const s = $('#f-estilo'), antes = s.value || mem('estilo') || D.estilos[0].id, g = (r, t) => { const xs = D.estilos.filter(e => e.situacao === r); return xs.length ? `<optgroup label="${t}">${xs.map(e => `<option value="${h(e.id)}">${h(e.nome)}</option>`).join('')}</optgroup>` : '' };
+  s.innerHTML = g('pronto', 'Saem prontos') + g('sob-medida', 'Desenhados para o vídeo (demora mais)') + g('material', 'Precisam de material seu'); s.value = D.estilos.some(e => e.id === antes) ? antes : D.estilos[0].id;
+  opcoes($('#f-musica'), [['', 'A do estilo'], ...D.musicas.map(m => [m.id, `${m.nome}: ${m.clima}`]), ...(D.sons || []).map(x => [x, `Minha: ${x}`]), ['sem', 'Sem música']], $('#f-musica').value);
+  opcoes($('#f-marca'), D.marca ? [['', 'Como o estilo pede'], ['com as cores da minha marca', 'Com as minhas cores'], ['sem a marca', 'Sem a marca']] : [['', 'Nenhuma configurada']], $('#f-marca').value);
+  frase()
+}
+function frase() {
+  const e = est(), v = $('#f-video').value.trim(), m = $('#f-musica').value, k = $('#f-marca').value, o = $('#f-obs').value.trim();
+  const mus = m === 'sem' ? ', sem música' : m ? `, com a música ${musica(m)?.nome || m}` : '';
+  $('#frase').textContent = `Edita o vídeo ${v ? `“${v}”` : 'que está na entrada'} no estilo ${nomeEstilo(e)}${mus}${k ? ', ' + k : ''}.${o ? ' ' + o[0].toUpperCase() + o.slice(1) + (/[.!?]$/.test(o) ? '' : '.') : ''}`;
+  mem('estilo', e.id); const padrao = musica(e.musica)?.nome; $('#f-musica').options[0].textContent = `A do estilo (${padrao || 'sem música'})`;
+  if (escolha.estilo !== e.id) { escolha.estilo = e.id; quadro = 0; mostraQuadro() }
+  $('#legenda-celular').textContent = e.nome; document.querySelectorAll('.estilo').forEach(c => c.classList.toggle('escolhido', c.dataset.id === e.id))
+}
+function mostraQuadro() {   // a prévia é uma tira de quadros de 360 px com 4 px entre eles
+  const e = est(), c = $('#celular'); c.setAttribute('aria-label', `Prévia do estilo ${e.nome}`);
+  if (!e.foto) { c.style.backgroundImage = 'none'; c.textContent = 'Este estilo é desenhado para cada vídeo. Você vê as imagens na revisão.'; return }
+  c.textContent = ''; const im = new Image(); im.onload = () => { if (est().id !== e.id) return; const n = Math.max(1, Math.round((im.width + 4) / 364)); c.style.backgroundImage = `url("${e.foto.split('/').map(encodeURIComponent).join('/')}")`; c.style.backgroundPosition = `${n > 1 ? quadro % n * 100 / (n - 1) : 0}% 0` }; im.src = e.foto
+}
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { if (!document.hidden) { quadro++; mostraQuadro() } }, 1900);
+
+/* projetos */
+const titulo = p => { const t = p.id.replace(/^\d{4}-\d\d-\d\d-/, '').replace(/-/g, ' '); return t[0].toUpperCase() + t.slice(1) };
+function montaProjetos() {
+  const P = D.projetos || [];
+  $('#lista-projetos').innerHTML = P.length ? P.map((p, i) => { const capa = p.prontos[0]?.capa || p.capa; return `<article class="projeto">${capa ? `<img class="capa" src="${url(capa)}" alt="Capa de ${h(titulo(p))}" loading="lazy">` : '<div class="capa"></div>'}<div><h3>${h(titulo(p))}</h3><p style="margin:8px 0"><span class="selo ${p.estado}">${h(p.estado_txt)}</span> ${h(p.estilo)}${p.prontos.length > 1 ? `, ${p.prontos.length} versões prontas` : ''}</p><p class="fraco">${h(p.passo)}</p></div><div class="acoes">${p.prontos.length ? `<button data-ver="${i}">Assistir</button>` : ''}${p.revisao ? `<button class="${p.estado === 'aprovar' ? '' : 'leve'}" data-revisar="${i}">Ver a revisão</button>` : ''}</div></article>` }).join('')
+    : `<div class="vazio"><h3>Nenhum vídeo ainda</h3><p style="margin-top:8px">${window.PAINEL ? 'Coloque um vídeo na pasta entrada/, monte o pedido no alto da página e cole no Claude.' : 'Depois de instalar e fazer o primeiro pedido, a revisão e os vídeos prontos aparecem aqui.'}</p></div>`
+}
+function janela(t, corpo, pe) { $('#j-titulo').textContent = t; $('#j-corpo').innerHTML = corpo; $('#j-pe').innerHTML = pe || ''; $('#j-pe').hidden = !pe; if (!$('#janela').open) $('#janela').showModal() }
+function revisar(p) {
+  janela(titulo(p), `<iframe src="${url(p.revisao)}" title="Revisão"></iframe>`, p.estado === 'aprovar' ? `<button data-copia="Aprovado: pode finalizar o vídeo ${h(p.id)}.">Copiar “aprovado”</button><input id="r-muda" placeholder="Ou escreva o que mudar" aria-label="O que mudar"><button class="leve" id="r-copia">Copiar mudança</button>` : `<a class="botao leve" href="${url(p.revisao)}" target="_blank">Abrir em outra aba</a>`);
+  const b = $('#r-copia'); if (b) b.onclick = () => { const t = $('#r-muda').value.trim(); t ? copia(`No vídeo ${p.id}: ${t}`) : $('#r-muda').focus() }
+}
+function assistir(p) { janela(titulo(p), `<div class="versoes">${p.prontos.map(v => `<div><video controls preload="none" ${v.capa ? `poster="${url(v.capa)}"` : 'preload="metadata"'} src="${url(v.video)}"></video><p><b>${h(v.nome.replace(/^heditor-/, '').replace(/-/g, ' '))}</b>${v.anterior ? ', versão anterior' : ''}<br><span class="fraco">${h(v.quando)}</span><br><a href="${url(v.video)}" download>Vídeo</a>${v.capa ? ` · <a href="${url(v.capa)}" target="_blank">Capa</a>` : ''}${v.relatorio ? ` · <a href="${url(v.relatorio)}" target="_blank">Relatório</a>` : ''}</p></div>`).join('')}</div>`) }
+
+/* estilos, músicas, marca */
+function montaEstilos() {
+  const q = apelido($('#busca').value).split('-').filter(Boolean).map(t => t.length > 3 ? t.replace(/s$/, '') : t), bate = e => q.every(t => apelido([e.nome, e.id, e.resumo, e.bom_para].join(' ')).includes(t)), X = D.estilos.filter(bate), com = X.filter(e => e.situacao === 'pronto');
+  $('#grade').innerHTML = com.map(e => `<article class="estilo" data-id="${h(e.id)}">${e.foto ? `<button class="tira" data-amplia="${h(e.id)}" aria-label="Ampliar a prévia de ${h(e.nome)}"><img src="${url(e.foto)}" alt="Capa, palavra, lista, logo e encerramento no estilo ${h(e.nome)}" loading="lazy"></button>` : ''}<div class="linha"><div><h3>${h(e.nome)}</h3><p style="margin-top:6px">${h(e.resumo[0].toUpperCase() + e.resumo.slice(1).replace(/\.$/, ''))}.</p><p class="fraco">Bom para ${h(e.bom_para.replace(/\.$/, ''))}. ${musica(e.musica) ? 'Música: ' + h(musica(e.musica).nome) : 'Sem música'}.${e.marca === 'completa' && e.id === 'marca-viva' ? ' Precisa de uma marca.' : ''}</p></div><button class="leve" data-usa="${h(e.id)}">Usar</button></div></article>`).join('');
+  const lin = s => X.filter(e => e.situacao === s).map(e => `<button data-usa="${h(e.id)}"><b>${h(e.nome)}</b>: ${h(e.resumo)}. <span class="fraco">Bom para ${h(e.bom_para)}.${e.precisa ? ` Precisa de: ${h(e.precisa)}.` : ''}</span></button>`).join('');
+  $('#medida').innerHTML = lin('sob-medida'); $('#material').innerHTML = lin('material'); const n = X.length - com.length; $('#conta').textContent = q.length ? `${com.length} ${com.length === 1 ? 'pronto' : 'prontos'}${n ? ` e ${n} mais abaixo` : ''}` : `${com.length} saem prontos, ${n} o Claude desenha ou precisam de material`; if (q.length && !com.length && n) $('#d-medida').open = true; frase()
+}
+function montaMusicas() { $('#lista-musicas').innerHTML = D.musicas.map(m => `<div class="musica"><b>${h(m.nome)}</b><span>${h(m.clima)} <span class="fraco">(no celular, ouve-se ${h(m.celular)}% dela)</span></span><audio controls preload="none" src="${url(m.arquivo)}" aria-label="Ouvir ${h(m.nome)}"></audio></div>`).join('') }
+function montaMarca() {
+  const m = D.marca, c = m?.cores;
+  $('#marca-atual').innerHTML = !m ? '' : m.erro ? `<div class="marca"><p>A marca tem algo para corrigir: ${h(m.erro)}</p></div>` : `<div class="marca">${m.logo ? `<img src="${url(m.logo)}" alt="Logo de ${h(m.nome)}">` : ''}<div><h3>${h(m.nome)}</h3><p>${h(m.perfil)}</p></div><span>${Object.entries(c).map(([k, v]) => `<i class="cor" style="background:${h(v)}" title="${h(k)}: ${h(v)}"></i>`).join(' ')}</span></div>`;
+  if (c) { const lum = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).reduce((s, v, i) => s + [.299, .587, .114][i] * v, 0); document.documentElement.style.setProperty('--campo', c.principal); document.documentElement.style.setProperty('--campo-tinta', lum(c.principal) > .58 ? '#141414' : '#ffffff'); if (!montaMarca.ja) { montaMarca.ja = 1; $('#m-nome').value = m.nome; $('#m-perfil').value = m.perfil; $('#m-cor').value = c.principal; $('#m-destaque').value = c.destaque } }
+  fraseMarca()
+}
+function fraseMarca() {
+  const v = i => $('#m-' + i).value.trim(), p = v('perfil'); $('#frase-marca').textContent = `Configura a minha marca. Nome: ${v('nome') || '(escreva acima)'}.${v('desc') ? ` O que faço: ${v('desc')}.` : ''}${p ? ` Perfil: ${p[0] === '@' || p.includes('.') ? p : '@' + p}.` : ''} Cor principal: ${v('cor')}, destaque: ${v('destaque')}. ${v('logo') ? `O logo é o arquivo ${v('logo')}, em entrada/.` : 'Não tenho logo.'} Depois me mostra como fica.`
+}
+
+function monta() {
+  D = {videos: [], sons: [], projetos: [], ...window.MODELO, ...(window.PAINEL || {})}; if (!D.estilos) { $('#frase').textContent = 'Não achei os dados da página. Abra o arquivo dentro da pasta da esteira.'; return }
+  $('#falta-instalar').hidden = !!window.PAINEL; montaPedido(); montaProjetos(); montaEstilos(); montaMusicas(); montaMarca()
+}
+function relê() {   // o Claude refaz videos/painel.js a cada comando; a página busca o novo sem perder o que você digitou
+  if (document.hidden || $('#janela').open || document.activeElement?.matches('audio')) return; const antes = window.PAINEL?.quando, s = document.createElement('script'); s.src = 'videos/painel.js?' + Date.now(); s.onload = () => { s.remove(); if (window.PAINEL?.quando !== antes && ![...document.querySelectorAll('audio')].some(a => !a.paused)) { const a = document.activeElement?.id; monta(); if (a) document.getElementById(a)?.focus() } }; s.onerror = () => s.remove(); document.head.append(s)
+}
+
+$('#exemplos').innerHTML = EXEMPLOS.map(t => `<button data-copia="${h(t)}">${h(t)}<i>copiar</i></button>`).join('');
+document.querySelectorAll('.codigo').forEach(c => { const b = document.createElement('button'); b.textContent = 'Copiar'; b.onclick = async () => { await copia(c.querySelector('pre').textContent); avisa('Copiado. Agora cole no terminal.') }; c.append(b) });
+monta();
+$('#pedido').addEventListener('input', frase); $('#marca').addEventListener('input', fraseMarca); $('#busca').addEventListener('input', montaEstilos);
+$('#copiar-pedido').onclick = () => copia($('#frase').textContent); $('#copiar-marca').onclick = () => copia($('#frase-marca').textContent);
+$('#fechar').onclick = () => $('#janela').close(); $('#janela').addEventListener('close', () => { $('#j-corpo').innerHTML = '' }); $('#janela').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close() });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copia],[data-usa],[data-amplia],[data-ver],[data-revisar]'); if (!b) return; const d = b.dataset;
+  if (d.copia) copia(d.copia); if (d.ver) assistir(D.projetos[d.ver]); if (d.revisar) revisar(D.projetos[d.revisar]);
+  if (d.usa) { $('#f-estilo').value = d.usa; frase(); $('#pedido').scrollIntoView(); avisa(`Estilo escolhido: ${est().nome}`) }
+  if (d.amplia) { const x = D.estilos.find(e => e.id === d.amplia); janela(x.nome, `<img id="ampliada" src="${url(x.foto)}" alt="Prévia ampliada do estilo ${h(x.nome)}">`) }
+});
+const aba = w => ['win', 'lin'].forEach(k => { $('#t-' + k).setAttribute('aria-selected', k === w); $('#p-' + k).hidden = k !== w });
+$('#t-win').onclick = () => aba('win'); $('#t-lin').onclick = () => aba('lin'); if (/Linux/.test(navigator.platform)) aba('lin');
+if (window.PAINEL?.abrir && Date.now() / 1000 - PAINEL.quando < 180) { const p = D.projetos.find(x => x.id === PAINEL.abrir); if (p) p.prontos.length && p.estado === 'pronto' ? assistir(p) : p.revisao && revisar(p) }
+setInterval(relê, 8000); document.addEventListener('visibilitychange', relê)
+}
+</script>
+</body>
+</html>
