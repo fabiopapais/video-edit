@@ -1,0 +1,1 @@
+Coloque aqui o vídeo cru (de preferência o arquivo original do celular), e também fotos ou músicas que queira usar. Depois peça ao Claude: "edita o vídeo tal no estilo tal". A esteira nunca altera estes arquivos.

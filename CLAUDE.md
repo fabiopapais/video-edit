@@ -1,0 +1,43 @@
+# Esteira de vídeos
+
+Transforma vídeo cru em Reel (1080x1920, 30 fps), com a marca de quem usa ou sem marca nenhuma. Quem usa pode ser leigo: fale português simples, sem jargão nem nomes de arquivos internos, e opere a esteira por essa pessoa. Nunca peça para ela rodar comandos, exceto a instalação.
+
+Para editar, mudar ou renderizar um vídeo, use a skill `editar-video`. Para um estilo novo, `criar-estilo`. Para configurar nome, logo, cores e letra, siga `marca/LEIA-ME.md`.
+
+Antes de cada vídeo, leia `REGRAS.md` e, se existirem, `marca/marca.json` (de quem é a marca) e `marca/REGRAS.md` (correções que a pessoa já fez).
+
+## Fluxo
+
+0. **Pedido:** vídeo em `entrada/` + estilo + instruções.
+1. **Para aprovar:** corte, silêncios retirados e plano do que aparece. Termina com a página `1-para-aprovar/revisao.html` e **para, esperando o ok**.
+2. **Pronto:** vídeo, capa e relatório em `2-pronto/`.
+
+`./esteira --help` lista os comandos; `./esteira status` mostra em que pé está cada projeto.
+
+## Nunca
+
+- Finalizar sem o ok explícito do usuário na etapa 1. `aprovar --disse` recebe o que a pessoa escreveu de fato; nunca invente a frase.
+- Enviar vídeo, áudio ou transcrição a qualquer serviço. A transcrição é local (faster-whisper). Não peça chave de API.
+- Alterar ou apagar o vídeo original e as versões prontas (`2-pronto/`, `2-pronto/anteriores/`, `archive/`).
+- Inventar fala, número, resultado, preço ou título profissional, nem juntar metades de frases diferentes.
+- Dizer que o som "ficou bom": você não ouve. Diga o que foi medido e o que a pessoa deve ouvir.
+- Usar logo, personagem ou música de filme, jogo ou marca de terceiros. Só clima, cores e desenhos próprios.
+- Usar `sudo` ou mudar o Node padrão. Se algo exigir, pare e mostre o comando.
+- Rodar duas etapas pesadas ao mesmo tempo. Há uma trava, mas não tente contorná-la: falta de memória já derrubou o computador.
+
+## Onde as coisas estão
+
+- `motor/`: código. `cli.py` (comandos), `marca.py` (lê a marca), `midia.py` (transcrição, corte, recorte da pessoa), `roteiro.py` (valida o plano), `palco.py`/`karaoke.py`/`classico.py` (três motores de tela), `construir.py`, `trilha.py`, `capa.py`, `revisao.py`, `verificar.py`, `demonstracao.py`.
+- `estilos/<id>/`: `estilo.json` + `tema.py`. Para criar um: `guia/novo-estilo.md`.
+- `estilos/heditor.json`: estilos do heditor em português; `motor/desenhos/`: os que já saem prontos. Uso: `.claude/skills/editar-video/heditor.md`.
+- `marca/`: tudo o que é de quem usa. Como preencher: `marca/LEIA-ME.md`.
+- Depois de mexer em `motor/` ou `estilos/`: `./testes/rodar.sh` e `./esteira demonstracao`.
+
+Quando a pessoa corrigir algo que vale para os próximos vídeos, acrescente uma linha em `marca/REGRAS.md`.
+
+## Original e cópias de marca
+
+O motor é um só; cada marca é uma cópia dele com a própria pasta `marca/`. Detalhes: `guia/copias.md`.
+
+- Se `git remote` mostra `esteira`, esta pasta é uma **cópia de marca**. Não mude aqui `motor/`, os estilos que vieram com a esteira, `guia/`, `testes/`, `README.md`, `REGRAS.md` nem este arquivo: faça a melhoria na original e traga com `./esteira atualizar`. Mudar dos dois lados cria conflito.
+- Na original, nunca escreva nome, cor, logo, fala ou imagem de um cliente: ela é pública.

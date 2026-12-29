@@ -1,0 +1,14 @@
+# vídeos, fotos e projetos ficam só neste computador
+/entrada/*
+!/entrada/LEIA-ME.md
+/videos/*
+!/videos/.gitkeep
+/archive/
+# as músicas do Mixkit não podem ser redistribuídas; baixam sozinhas
+/musicas/arquivos/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.DS_Store
+# gerado por ./esteira abrir, com a marca de quem usa
+/estilos/catalogo.html

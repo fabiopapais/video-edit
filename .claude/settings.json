@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./esteira:*)",
+      "Bash(xdg-open videos/*)",
+      "Bash(xdg-open estilos/catalogo.html)",
+      "Edit(videos/**)",
+      "Write(videos/**)",
+      "Edit(REGRAS.md)"
+    ],
+    "deny": [
+      "Bash(sudo:*)",
+      "Edit(entrada/**)",
+      "Edit(archive/**)"
+    ]
+  }
+}

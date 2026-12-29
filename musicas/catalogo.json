@@ -1,0 +1,101 @@
+[
+ {
+  "id": 614,
+  "nome": "Silent Descent",
+  "autor": "Eugenio Mininni",
+  "clima": "épica, trailer de filme",
+  "no_celular_pct": 76,
+  "subida": 70,
+  "duracao": 160.4,
+  "filtro": "highpass=f=70,equalizer=f=750:t=q:w=0.9:g=-5,equalizer=f=2600:t=q:w=0.8:g=2",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 159,
+  "nome": "Lonerism",
+  "autor": "Alejandro Magaña",
+  "clima": "noturna, sintetizador, verão",
+  "no_celular_pct": 68,
+  "subida": 35.0,
+  "duracao": 105.3,
+  "filtro": "highpass=f=130,highpass=f=130,equalizer=f=750:t=q:w=0.9:g=-4,treble=g=5:f=2200",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 126,
+  "nome": "Trap Electro Vibes",
+  "autor": "Alejandro Magaña",
+  "clima": "batida forte, energia alta",
+  "no_celular_pct": 83,
+  "subida": 48,
+  "duracao": 115.8,
+  "filtro": "highpass=f=120,equalizer=f=550:t=o:w=1.7:g=-5,highshelf=f=2000:g=4,volume=-4dB",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 33,
+  "nome": "Motivating Mornings",
+  "autor": "Ahjay Stelino",
+  "clima": "leve, otimista",
+  "no_celular_pct": 36,
+  "subida": 12,
+  "duracao": 96.2,
+  "filtro": "highpass=f=110,equalizer=f=750:t=q:w=0.9:g=-4,treble=g=2:f=2400",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 82,
+  "nome": "Keeping Fit",
+  "autor": "Ahjay Stelino",
+  "clima": "animada, cotidiano",
+  "no_celular_pct": 67,
+  "subida": 14.0,
+  "duracao": 98.8,
+  "filtro": "highpass=f=200,highpass=f=200,equalizer=f=800:t=q:w=0.9:g=-3,treble=g=5:f=2200",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 187,
+  "nome": "Mountains",
+  "autor": "Andrew Ev",
+  "clima": "inspiradora, crescente",
+  "no_celular_pct": 60,
+  "subida": 47.0,
+  "duracao": 277.3,
+  "filtro": "highpass=f=110,equalizer=f=750:t=q:w=0.9:g=-4,treble=g=2:f=2400",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 623,
+  "nome": "Deep Urban",
+  "autor": "Eugenio Mininni",
+  "clima": "moderna, urbana",
+  "no_celular_pct": 44,
+  "subida": 21.0,
+  "duracao": 288.7,
+  "filtro": "highpass=f=110,equalizer=f=750:t=q:w=0.9:g=-4,treble=g=2:f=2400",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 167,
+  "nome": "Brainiac",
+  "autor": "Alejandro Magaña",
+  "clima": "divertida, eletrônica de jogo",
+  "no_celular_pct": 60,
+  "subida": 35.5,
+  "duracao": 106.4,
+  "filtro": "highpass=f=120,equalizer=f=580:t=h:w=700:g=-5,treble=g=4:f=2400:t=q:w=0.7",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ },
+ {
+  "id": 871,
+  "nome": "Fright Night",
+  "autor": "Michael Ramir C.",
+  "clima": "suspense brincalhão",
+  "no_celular_pct": 50,
+  "subida": 41.0,
+  "duracao": 101.3,
+  "filtro": "highpass=f=150,treble=g=3:f=2500",
+  "pagina": "https://mixkit.co/free-stock-music/"
+ }
+]

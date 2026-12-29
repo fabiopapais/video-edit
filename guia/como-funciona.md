@@ -1,0 +1,29 @@
+# Como a esteira funciona por dentro
+
+Para quem for mexer no código. O uso normal não precisa disto.
+
+0. **Marca** (`marca.py`): lê `marca/marca.json`, completa as cores que faltam conferindo o contraste e gera cada versão do logo. É o único lugar do código que sabe de marca.
+1. **Transcrição** (`midia.transcrever`): copia o original para 30 quadros constantes, converte HDR se houver, mede o ruído, separa a fala em blocos entre silêncios e transcreve cada um com faster-whisper large-v3, no computador.
+2. **Corte** (`midia.cortar`): junta os blocos escolhidos em `corte.json`, exato por quadro, com 30 ms de suavização no som em cada emenda, voz em -14 LUFS e enquadramento 9:16 pelo rosto. Depois transcreve o resultado de novo, para achar palavras comidas pelo corte.
+3. **Roteiro** (`roteiro.resolver`): troca as palavras citadas em `roteiro.json` por tempos e recusa o que não foi dito.
+4. **Tela** (`construir` + motor + `estilos/<id>/tema.py`): gera uma página animada (HyperFrames) que o heditor renderiza quadro a quadro. Nos estilos `heditor:<id>`, a página vem de `motor/desenhos/<id>.py` ou de `videos/<projeto>/sob-medida/<id>/desenho.py`.
+5. **Som** (`trilha`): alinha a subida da música com a virada do vídeo. A mixagem é transcrita e comparada com a voz limpa; onde a música atrapalha, ela abaixa só ali.
+6. **Conferência** (`verificar`): formato, duração, decodificação, volume, pico, sincronia de voz e de imagem, fala entendida, legendas.
+
+## Dependências
+
+- [heditor](https://github.com/pycodebr/heditor), versão fixada em `instalar.sh`. A esteira usa os comandos `produce`, `lint`, `preview`, `render` e `asr-check` e adapta dois trechos ao rodar, sem alterar os arquivos dele: o recorte da pessoa nas emendas (`midia.pessoa`) e o limitador de som em ffmpeg antigo (`acabamento.py`).
+- Node 22, ffmpeg e o ambiente Python em `~/.heditor/venv`.
+
+## Memória e disco
+
+Uma etapa pesada por vez, garantido por `videos/.ocupado`. Os temporários do render ficam no disco. A quantidade de processos cai sozinha quando há pouca memória; `ESTEIRA_PROCESSOS=1` força o mínimo. `ESTEIRA_MODELO=small` troca o modelo de transcrição por um menor, com mais erros.
+
+## Limites conhecidos
+
+- Testada com uma só gravação real: em pé, e uma versão deitada e reduzida dela mesma. Outras luzes, cenários, vozes e roupas ainda não foram vistos.
+- Uma pessoa por vídeo, com o rosto visível o tempo todo, até 15 minutos, fala em português.
+- O recorte da pessoa pode falhar em cabelo ou roupa da mesma cor do fundo. O estilo `classico` não usa recorte.
+- Vídeo deitado aproxima muito o rosto; no `karaoke`, as palavras atrás da cabeça são desligadas nesse caso.
+- Testada em Linux (Ubuntu 22.04 e um Ubuntu 24.04 limpo). No Windows, só pelo WSL, e ainda sem teste em um computador com Windows de verdade: `guia/windows.md`.
+- Dos estilos do heditor, só `nativo` e `impacto` foram feitos até o vídeo final. Os outros dependem do desenho de cada vídeo.
