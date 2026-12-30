@@ -3,7 +3,7 @@
 Para quem for mexer no código. O uso normal não precisa disto.
 
 0. **Marca** (`marca.py`): lê `marca/marca.json`, completa as cores que faltam conferindo o contraste e gera cada versão do logo. É o único lugar do código que sabe de marca.
-1. **Transcrição** (`midia.transcrever`): copia o original para 30 quadros constantes, converte HDR se houver, mede o ruído, separa a fala em blocos entre silêncios e transcreve cada um com faster-whisper large-v3, no computador.
+1. **Transcrição** (`midia.transcrever`): copia o original no tamanho necessário para o vídeo final (`tamanho_de_trabalho`: 4K em pé vira 1080x1920), a 30 quadros constantes, converte HDR se houver, mede o ruído, separa a fala em blocos entre silêncios e transcreve cada um com faster-whisper, no computador.
 2. **Corte** (`midia.cortar`): junta os blocos escolhidos em `corte.json`, exato por quadro, com 30 ms de suavização no som em cada emenda, voz em -14 LUFS e enquadramento 9:16 pelo rosto. Depois transcreve o resultado de novo, para achar palavras comidas pelo corte.
 3. **Roteiro** (`roteiro.resolver`): troca as palavras citadas em `roteiro.json` por tempos e recusa o que não foi dito.
 4. **Tela** (`construir` + motor + `estilos/<id>/tema.py`): gera uma página animada (HyperFrames) que o heditor renderiza quadro a quadro. Nos estilos `heditor:<id>`, a página vem de `motor/desenhos/<id>.py` ou de `videos/<projeto>/sob-medida/<id>/desenho.py`.
@@ -19,7 +19,17 @@ Para quem for mexer no código. O uso normal não precisa disto.
 
 ## Memória e disco
 
-Uma etapa pesada por vez, garantido por `videos/.ocupado`. Os temporários do render ficam no disco. A quantidade de processos cai sozinha quando há pouca memória; `ESTEIRA_PROCESSOS=1` força o mínimo. `ESTEIRA_MODELO=small` troca o modelo de transcrição por um menor, com mais erros.
+Uma etapa pesada por vez, garantido por `videos/.ocupado`. Os temporários do render ficam no disco. A quantidade de processos cai sozinha quando há pouca memória; `ESTEIRA_PROCESSOS=1` força o mínimo. 
+
+O modelo de transcrição sai da memória e dos núcleos (`comum.modelo_de_transcricao`); `ESTEIRA_MODELO` manda em tudo:
+
+| Computador | Modelo |
+| --- | --- |
+| 12 GB ou mais e mais de 4 núcleos | `large-v3` (pico medido de 4,1 GB) |
+| de 6 a 12 GB, ou até 4 núcleos | `large-v3-turbo` (pico medido de 2,1 GB) |
+| menos de 6 GB | `small` (pico medido de 0,8 GB) |
+
+Abaixo de 12 GB, vídeo deitado também é reduzido a 1080 no lado menor.
 
 ## Limites conhecidos
 

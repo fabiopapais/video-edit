@@ -21,7 +21,7 @@ cd ~ && git clone https://github.com/fabiopapais/video-edit.git && cd video-edit
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Baixa cerca de 6 GB. Precisa de 16 GB de memória. O Windows de verdade ainda não foi testado, só um Ubuntu igual ao do WSL.
+Baixa de 4 a 6 GB. O ideal são 16 GB de memória. Com 8 GB, a esteira usa um modelo de transcrição menor e demora mais; isso ainda não foi testado em um computador assim. O Windows de verdade ainda não foi testado, só um Ubuntu igual ao do WSL.
 
 ## Usar
 

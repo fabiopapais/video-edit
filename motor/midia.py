@@ -4,7 +4,6 @@ from comum import *
 import numpy as np
 
 LIMPEZA = {"leve": "highpass=f=80", "forte": "highpass=f=160,highpass=f=160,afftdn=nr=8:nf=-42"}
-MODELO = os.environ.get("ESTEIRA_MODELO", "large-v3")
 
 
 def pcm(src, filtro=None, sr=SR):
@@ -25,18 +24,19 @@ def grava_wav(p, x):
 
 def modelo_asr():
     from faster_whisper import WhisperModel
-    return WhisperModel(MODELO, device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("HEDITOR_ASR_THREADS", 8)))
+    return WhisperModel(modelo_de_transcricao(), device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("HEDITOR_ASR_THREADS", min(8, os.cpu_count() or 4))))
 
 
 def base_30fps(p):
-    """Cópia a 30 quadros constantes (celular grava em taxa variável) e em cor normal (o iPhone pode gravar em HDR)."""
+    """Cópia no tamanho do vídeo final (4K só pesa), a 30 quadros constantes (celular grava em taxa variável) e em cor normal (o iPhone pode gravar em HDR)."""
     out = p.trab / "base.mov"
     if out.exists():
         return out
     o = p.original(); i = info(o)
-    vf = "fps=30"
+    w, h = tamanho_de_trabalho(i["largura"], i["altura"], leve=memoria_total() < 12); vf = "fps=30"   # reduzir antes de mexer na cor gasta bem menos memória
+    if (w, h) != (i["largura"], i["altura"]): vf += f",scale={w}:{h}:flags=lanczos"; print(f"Vídeo de {i['largura']}x{i['altura']}: trabalhando com uma cópia de {w}x{h}. O original não muda.", flush=True)
     if i["hdr"]:
-        vf = "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,fps=30"
+        vf += ",zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
     rodar(["ffmpeg", "-v", "error", "-y", "-i", o, "-map", "0:v:0", "-map", "0:a:0", "-vf", vf, "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "14",
            "-preset", "fast", "-c:a", "pcm_s16le", "-ar", SR, "-ac", "1", p.trab / "base.parcial.mov"])
     (p.trab / "base.parcial.mov").rename(out)
@@ -88,7 +88,8 @@ def transcrever(p):
     txt = "\n".join(linhas)
     (p.trab / "blocos.md").write_text(txt)
     aviso = "" if len(ch) > 1 else "\nATENÇÃO: saiu um bloco só. Ou a fala não tem pausas, ou o ruído está alto demais."
-    return f"{txt}\n\nRuído de fundo {ruido} dB, fala {fala} dB, limiar {thr} dB, limpeza de som '{p.pedido['limpeza']}'.{aviso}"
+    m = modelo_de_transcricao(); menor = "" if m == "large-v3" else f"\nTranscrito com o modelo {m}, menor, por causa da memória deste computador: confira as palavras com mais atenção."
+    return f"{txt}\n\nRuído de fundo {ruido} dB, fala {fala} dB, limiar {thr} dB, limpeza de som '{p.pedido['limpeza']}'.{aviso}{menor}"
 
 
 def trechos(p):

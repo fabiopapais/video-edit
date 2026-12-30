@@ -58,8 +58,8 @@ else
   bash "$FONTE/skills/heditor/scripts/setup.sh" --yes
 fi
 
-diz "Modelo de transcrição (3 GB, fica neste computador)"
-"$CASA/venv/bin/python" -c 'from faster_whisper.utils import download_model; download_model("large-v3"); print("ok")'
+diz "Modelo de transcrição (de 0,5 a 3 GB, conforme a memória; fica neste computador)"
+PYTHONPATH="$AQUI/motor" "$CASA/venv/bin/python" -c 'from comum import modelo_de_transcricao as m; from faster_whisper.utils import download_model; download_model(m()); print("ok:", m())'
 
 diz "Conferência"
 chmod +x "$AQUI/esteira"

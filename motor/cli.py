@@ -386,8 +386,8 @@ def c_checar(a):
     try: import capa; r = subprocess.run([sys.executable, "-c", teste, capa._chrome()], capture_output=True, text=True); ruim = next((l for l in r.stderr.splitlines() if "shared librar" in l), (r.stderr.strip().splitlines() or ["não abriu"])[-1]) if r.returncode else ""
     except Erro as e: ruim = str(e)
     t("navegador do render", not ruim, ruim + ". No Ubuntu: sudo apt-get install -y libnss3 libatomic1")
-    m = re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text()) if Path("/proc/meminfo").exists() else None; gb = int(m[1]) / 1e6 if m else 16
-    if gb < 7.5: print(f"AVISO   memória: {gb:.0f} GB disponíveis para a esteira; o ideal é 8 ou mais. No Windows, veja 'Memória' em comece-aqui.html")
+    gb, mt = memoria_total(), modelo_de_transcricao(); print(f"--      memória: {gb:.0f} GB; transcrição com o modelo {mt}" + ("" if mt == "large-v3" else ", menor, para caber neste computador"))
+    if gb < 6: print("AVISO   memória curta: pode falhar no meio. No Windows, veja 'Memória no Windows' em comece-aqui.html")
     import marca
     if not marca.existe(): print("--      marca: nenhuma configurada (opcional); os vídeos saem sem logo")
     else:

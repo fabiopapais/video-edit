@@ -252,6 +252,15 @@ def test_comecar(copia, monkeypatch, capsys):
     assert "PRIMEIRA VEZ" in fala(sem_atualizar=True); fala(pronto=True); assert "PRIMEIRA VEZ" not in fala(sem_atualizar=True)
 
 
+def test_trabalha_em_1080_e_escolhe_o_modelo(monkeypatch):
+    f = comum.tamanho_de_trabalho
+    assert f(2160, 3840) == (1080, 1920) and f(1080, 1920) == (1080, 1920) and f(464, 832) == (464, 832)
+    assert f(3840, 2160) == (3414, 1920) and f(3840, 2160, leve=True) == (1920, 1080) and f(1920, 1080) == (1920, 1080)
+    monkeypatch.delenv("ESTEIRA_MODELO", raising=False); m = comum.modelo_de_transcricao
+    assert [m(16, 8), m(16, 4), m(8, 8), m(4, 8)] == ["large-v3", "large-v3-turbo", "large-v3-turbo", "small"]
+    monkeypatch.setenv("ESTEIRA_MODELO", "medium"); assert m(16, 8) == "medium"
+
+
 def test_motivos_em_portugues():
     assert midia.motivo({"label": "retake", "note": "superseded by #8"}) == "tomada repetida; recomeça no bloco 8"
     assert midia.motivo({"label": "false_start", "note": ""}) == "começo falso"

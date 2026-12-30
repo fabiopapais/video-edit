@@ -123,7 +123,7 @@ dialog{border:0;padding:0;background:var(--papel);color:var(--tinta);border-radi
 </div></section>
 
 <section class="faixa" id="instalar"><div class="dentro">
-  <div class="topo-secao"><h2>Instalar</h2><p>Uma vez só. Baixa cerca de 6 GB. Precisa de 16 GB de memória, uns 12 GB livres para instalar e mais 5 GB por vídeo.</p></div>
+  <div class="topo-secao"><h2>Instalar</h2><p>Uma vez só. Baixa de 4 a 6 GB. O ideal são 16 GB de memória. Com 8 GB, a transcrição usa um modelo menor, que erra um pouco mais, e tudo demora mais; ainda não testamos em um computador assim. Reserve 12 GB livres para instalar e 5 GB por vídeo.</p></div>
   <div class="abas" role="tablist"><button role="tab" id="t-win" aria-controls="p-win" aria-selected="true">Windows</button><button role="tab" id="t-lin" aria-controls="p-lin" aria-selected="false">Linux</button></div>
   <div id="p-win" role="tabpanel" aria-labelledby="t-win">
     <p style="margin-bottom:26px">A esteira roda dentro do WSL, o Ubuntu que a Microsoft oferece no Windows 11 e no Windows 10 atualizado. Você não instala Python, Node nem ffmpeg no Windows. A instalação foi testada em um Ubuntu limpo, igual ao do WSL, mas ainda não em um computador com Windows de verdade.</p>
@@ -164,6 +164,7 @@ cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema
       <li>Diga ao Claude: “deu erro, veja o que aconteceu”. Nada do que já foi entregue é apagado.</li>
       <li><b>O render para no meio ou aparece “Killed”:</b> faltou memória. Feche programas pesados e tente de novo.</li>
       <li><b>Atualizações:</b> no começo de cada conversa, o Claude procura novidades no GitHub e atualiza sozinho. Se não der, continua na versão que você tem. Com vídeo em andamento, espera ele ficar pronto.</li>
+      <li><b>Vídeo em 4K:</b> pode colocar assim mesmo. A esteira trabalha com uma cópia em 1080p, o tamanho do Reel, e não mexe no original.</li>
       <li><b>Falta espaço:</b> peça “limpa os arquivos intermediários”. Vídeos prontos, capas e originais ficam.</li>
       <li><b>Memória no Windows:</b> o WSL usa metade da memória do computador. Para dar mais, crie o arquivo <code>C:\Users\SEU-NOME\.wslconfig</code> com as linhas <code>[wsl2]</code> e <code>memory=12GB</code>, rode <code>wsl --shutdown</code> no Terminal do Windows e abra o Ubuntu de novo.</li>
       <li><b>“WSL não encontrado” ou erro de virtualização:</b> ative a virtualização na BIOS e atualize o Windows.</li></ul></div>

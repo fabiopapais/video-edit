@@ -7,7 +7,7 @@ description: Edita um vídeo cru em Reel pronto (cortes, legendas, artes, músic
 
 Você opera; a pessoa conversa e aprova. Avise em uma frase quando uma etapa demorar. Rode etapas pesadas (`transcrever`, `cortar`, `revisao`, `finalizar`) uma por vez e em segundo plano: levam minutos.
 
-Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: transcrever 3 min, cortar 2 min, primeira revisão uns 10 min (recorta a pessoa do fundo), revisões seguintes 1 a 2 min, finalizar 3 a 6 min.
+Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: transcrever 3 min, cortar 2 min, primeira revisão uns 10 min (recorta a pessoa do fundo), revisões seguintes 1 a 2 min, finalizar 3 a 6 min. Simulando um computador simples (4 processadores, 5,4 GB) com gravação 4K de 1:50: transcrever 9 min, cortar 3, primeira revisão 12, finalizar 5; em um processador antigo, conte com mais.
 
 ## Etapa 0: pedido
 
@@ -22,7 +22,7 @@ Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: tr
 
 ## Etapa 1: corte e plano
 
-**1. Transcrever.** `./esteira transcrever <projeto>`. Leia a tabela de blocos inteira (`trabalho/blocos.md`).
+**1. Transcrever.** `./esteira transcrever <projeto>`. Antes de tudo, ele faz a cópia de trabalho: 4K vira 1080p, 30 quadros, cor normal. Depois transcreve com o maior modelo que cabe no computador. Se avisar que usou um modelo menor, espere mais erros: confira cada palavra pelo contexto e leve as duvidosas para a revisão. Leia a tabela de blocos inteira (`trabalho/blocos.md`).
 
 **2. Escolher as tomadas.** O comando deixa uma proposta em `corte.json`; ela é só um começo. Reescreva:
 
@@ -80,6 +80,6 @@ Pergunte se aprova o corte e o plano. Não avance por conta própria.
 ## Quando der errado
 
 - Mensagens `PARE:` já explicam o que corrigir. Corrija a causa; não edite `motor/` para passar por cima.
-- "Killed" ou render interrompido é falta de memória: feche outros programas pesados e rode de novo com `ESTEIRA_PROCESSOS=1 ./esteira finalizar ...`.
+- "Killed" ou render interrompido é falta de memória: feche outros programas pesados e rode de novo com `ESTEIRA_PROCESSOS=1 ./esteira finalizar ...`. Se foi na transcrição ou no corte, use `ESTEIRA_MODELO=large-v3-turbo` (ou `small`, que erra mais) na frente do comando.
 - Instalação incompleta: `./esteira checar`.
 - Vídeo com duas pessoas, sem fala ou com mais de 15 minutos: a esteira não atende; diga isso.

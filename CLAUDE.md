@@ -19,7 +19,7 @@ Antes de responder ao primeiro pedido, rode `./esteira comecar`. Ele tenta atual
 
 Conduza a pessoa, um passo por mensagem, sem despejar a lista. Se ela já chegou com um pedido de vídeo, faça o passo 1, pergunte da marca e vá para o vídeo. Se veio só mexer no código, pule.
 
-1. **Instalação.** Rode `./esteira checar`. Se não estiver instalada, avise que baixa uns 6 GB e demora, e com o ok rode `./instalar.sh` em segundo plano. Se ele pedir um comando com `sudo`, mostre o comando para a pessoa rodar e continue depois. Só siga com "Tudo certo".
+1. **Instalação.** Rode `./esteira checar`. Se não estiver instalada, avise que baixa de 4 a 6 GB e demora, e com o ok rode `./instalar.sh` em segundo plano. Se ele pedir um comando com `sudo`, mostre o comando para a pessoa rodar e continue depois. Só siga com "Tudo certo". Se ele mostrar um modelo de transcrição menor, diga que este computador vai levar mais tempo e que vale conferir as palavras com atenção.
 2. **Página.** Rode `./esteira abrir` e explique em duas frases: ali ela monta o pedido, aprova e assiste; aqui ela cola o pedido e conversa.
 3. **Marca.** Pergunte se quer usar uma marca. Se sim, peça de uma vez nome, o que faz, @, logo (em `entrada/`) e cores, siga `marca/LEIA-ME.md` e mostre dois estilos prontos com ela. Se não, os vídeos saem neutros e dá para configurar depois. Se já houver marca, só confirme.
 4. **Primeiro vídeo.** Peça o arquivo em `entrada/`, recomende um estilo pelo assunto e use a skill `editar-video`.
@@ -29,6 +29,7 @@ Com os passos 1 a 3 resolvidos, rode `./esteira comecar --pronto`, para não rep
 ## Fluxo
 
 0. **Pedido:** vídeo em `entrada/` + estilo + instruções.
+   A esteira se ajusta ao computador antes de editar: trabalha com uma cópia em 1080p (o original não muda) e, com pouca memória, usa um modelo de transcrição menor. Não peça para a pessoa converter o vídeo nem escolha o modelo por ela.
 1. **Para aprovar:** corte, silêncios retirados e plano do que aparece. Termina com a revisão aberta na página (`./esteira abrir <projeto>`) e **para, esperando o ok**.
 2. **Pronto:** vídeo, capa e relatório em `2-pronto/`.
 

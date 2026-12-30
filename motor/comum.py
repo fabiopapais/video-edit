@@ -67,6 +67,27 @@ def relogio(s):
     return f"{int(s // 60)}:{s % 60:04.1f}".replace(".", ",")
 
 
+def memoria_total():
+    """GB que o sistema enxerga (no Windows, o WSL costuma receber metade do computador)."""
+    try: return int(re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) / 1e6
+    except (OSError, TypeError): return 16.0
+
+
+def modelo_de_transcricao(gb=None, nucleos=None):
+    """O maior modelo que cabe com folga neste computador. ESTEIRA_MODELO manda em tudo."""
+    if m := os.environ.get("ESTEIRA_MODELO"): return m
+    gb, nucleos = gb or memoria_total(), nucleos or os.cpu_count() or 4
+    if gb < 6: return "small"
+    return "large-v3" if gb >= 12 and nucleos > 4 else "large-v3-turbo"
+
+
+def tamanho_de_trabalho(w, h, leve=False):
+    """O vídeo final tem 1080x1920: o que passa do necessário para preencher isso só gasta tempo e memória.
+    Deitado, a altura é que manda (1920); com pouca memória, vale 1080 no lado menor. Nunca aumenta."""
+    e = min(1, 1080 / min(w, h) if leve else max(1080 / w, 1920 / h))
+    return tuple(max(2, round(x * e / 2) * 2) for x in (w, h)) if e < 1 else (w, h)
+
+
 def info(video):
     d = json.loads(rodar(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", video]).stdout)
     v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)

@@ -10,7 +10,7 @@ if ! node --version 2>/dev/null | grep -qE '^v2[2-9]'; then
 fi
 PY="$HEDITOR_HOME/venv/bin/python"
 [[ -x "$PY" ]] || { echo "A esteira ainda não foi instalada neste computador. Rode: ./instalar.sh"; exit 1; }
-export HEDITOR_KIT="$HEDITOR_HOME/kit" HEDITOR_LANG=pt HEDITOR_COMPUTE=local HEDITOR_ASR_THREADS="${HEDITOR_ASR_THREADS:-8}" GLOG_minloglevel=2 TF_CPP_MIN_LOG_LEVEL=3
+export HEDITOR_KIT="$HEDITOR_HOME/kit" HEDITOR_LANG=pt HEDITOR_COMPUTE=local HEDITOR_ASR_THREADS="${HEDITOR_ASR_THREADS:-$(n=$(nproc 2>/dev/null || echo 4); echo $((n < 8 ? n : 8)))}" GLOG_minloglevel=2 TF_CPP_MIN_LOG_LEVEL=3
 # etapas pesadas com teto de memória: se passar dele, para só a esteira, e não os outros programas do computador
 case "${1:-}" in transcrever|cortar|revisao|quadros|finalizar|capa|demonstracao)
   if systemd-run --user --scope -q -p MemoryMax=70% true 2>/dev/null; then
