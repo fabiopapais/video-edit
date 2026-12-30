@@ -133,7 +133,7 @@ dialog{border:0;padding:0;background:var(--papel);color:var(--tinta);border-radi
       <li><h3>Esteira</h3><div class="codigo"><pre>cd ~ && git clone https://github.com/fabiopapais/video-edit.git
 cd video-edit && ./instalar.sh</pre></div><p>No fim precisa aparecer “Tudo certo”. Não use uma pasta dentro de <code>/mnt/c</code>, o disco do Windows: fica muito lento, e o instalador recusa.</p></li>
       <li><h3>Claude Code, também no Ubuntu</h3><div class="codigo"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div><p>Feche e abra o Ubuntu de novo.</p></li>
-      <li><h3>Usar</h3><p>Abra o Ubuntu e rode o comando abaixo. Depois diga: “abre a página da esteira”.</p><div class="codigo"><pre>cd ~/video-edit && claude</pre></div><p>Para colocar vídeos, cole este endereço no Explorador de Arquivos, com o seu usuário, e arraste o arquivo para lá: <code>\\wsl.localhost\Ubuntu-24.04\home\SEU-USUARIO\video-edit\entrada</code></p></li>
+      <li><h3>Usar</h3><p>Abra o Ubuntu, rode o comando abaixo e diga: “vamos começar”. Na primeira vez, o Claude confere a instalação, pergunta da sua marca e ajuda com o primeiro vídeo.</p><div class="codigo"><pre>cd ~/video-edit && claude</pre></div><p>Para colocar vídeos, cole este endereço no Explorador de Arquivos, com o seu usuário, e arraste o arquivo para lá: <code>\\wsl.localhost\Ubuntu-24.04\home\SEU-USUARIO\video-edit\entrada</code></p></li>
     </ol>
   </div>
   <div id="p-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
@@ -141,7 +141,7 @@ cd video-edit && ./instalar.sh</pre></div><p>No fim precisa aparecer “Tudo cer
       <li><h3>Esteira</h3><div class="codigo"><pre>git clone https://github.com/fabiopapais/video-edit.git
 cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema, o instalador mostra o comando. No fim precisa aparecer “Tudo certo”.</p></li>
       <li><h3>Claude Code</h3><div class="codigo"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div></li>
-      <li><h3>Usar</h3><p>Rode o comando abaixo e diga: “abre a página da esteira”.</p><div class="codigo"><pre>cd video-edit && claude</pre></div></li>
+      <li><h3>Usar</h3><p>Rode o comando abaixo e diga: “vamos começar”. Na primeira vez, o Claude confere a instalação, pergunta da sua marca e ajuda com o primeiro vídeo.</p><div class="codigo"><pre>cd video-edit && claude</pre></div></li>
     </ol>
   </div>
 </div></section>
@@ -163,6 +163,7 @@ cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema
     <div><h3>Se algo der errado</h3><ul style="margin-top:12px">
       <li>Diga ao Claude: “deu erro, veja o que aconteceu”. Nada do que já foi entregue é apagado.</li>
       <li><b>O render para no meio ou aparece “Killed”:</b> faltou memória. Feche programas pesados e tente de novo.</li>
+      <li><b>Atualizações:</b> no começo de cada conversa, o Claude procura novidades no GitHub e atualiza sozinho. Se não der, continua na versão que você tem. Com vídeo em andamento, espera ele ficar pronto.</li>
       <li><b>Falta espaço:</b> peça “limpa os arquivos intermediários”. Vídeos prontos, capas e originais ficam.</li>
       <li><b>Memória no Windows:</b> o WSL usa metade da memória do computador. Para dar mais, crie o arquivo <code>C:\Users\SEU-NOME\.wslconfig</code> com as linhas <code>[wsl2]</code> e <code>memory=12GB</code>, rode <code>wsl --shutdown</code> no Terminal do Windows e abra o Ubuntu de novo.</li>
       <li><b>“WSL não encontrado” ou erro de virtualização:</b> ative a virtualização na BIOS e atualize o Windows.</li></ul></div>

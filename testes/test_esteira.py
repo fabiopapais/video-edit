@@ -201,6 +201,57 @@ def test_desenhos_cabem_na_area_segura():
             t, q = a["titulo"], a["quadro"]; assert n == "so" or t[1] + t[3] <= q[1] or t[0] + t[2] <= q[0] or q[0] + q[2] <= t[0], (i, n)
 
 
+@pytest.fixture
+def copia(tmp_path, monkeypatch):
+    """Uma esteira original e uma cópia de marca, em miniatura, com o comando apontado para a cópia."""
+    import subprocess
+    for k in ("AUTHOR", "COMMITTER"): monkeypatch.setenv(f"GIT_{k}_NAME", "Teste"); monkeypatch.setenv(f"GIT_{k}_EMAIL", "teste@localhost")
+    def g(d, *x): return subprocess.run(["git", "-C", str(d), *x], check=True, capture_output=True, text=True).stdout.strip()
+    def salva(d, f, s): (d / f).parent.mkdir(exist_ok=True); (d / f).write_text(s); g(d, "add", "-A"); g(d, "commit", "-qm", f"muda {f}")
+    o, c = tmp_path / "original", tmp_path / "copia"; o.mkdir(); g(o, "init", "-q", "-b", "main")
+    (o / "testes").mkdir(); (o / "testes/rodar.sh").write_text('#!/bin/sh\n! grep -q ruim "$(dirname "$0")/../motor.txt"\n'); (o / "testes/rodar.sh").chmod(0o755); (o / ".gitignore").write_text("/videos/\n"); salva(o, "motor.txt", "um")
+    g(tmp_path, "clone", "-q", "-o", "esteira", str(o), str(c)); salva(c, "marca.txt", "minha")
+    monkeypatch.setattr(cli, "RAIZ", c); monkeypatch.setattr(cli, "VIDEOS", c / "videos"); (c / "videos").mkdir()
+    return type("C", (), {"o": o, "c": c, "g": staticmethod(g), "salva": staticmethod(salva)})
+
+
+class Ver: ver = pronto = sem_atualizar = False
+
+
+def test_atualizar_traz_volta_e_respeita(copia, capsys):
+    C = copia; ler = lambda: (C.c / "motor.txt").read_text(); C.salva(C.o, "motor.txt", "dois"); C.salva(C.o, "CLAUDE.md", "novo")
+    cli.c_atualizar(Ver); s = capsys.readouterr().out; assert ler() == "dois" and (C.c / "marca.txt").exists() and "leia CLAUDE.md" in s
+    cli.c_atualizar(Ver); assert "Já está atualizada" in capsys.readouterr().out
+    C.salva(C.o, "motor.txt", "ruim"); antes = C.g(C.c, "rev-parse", "HEAD")   # não passa nos testes: volta
+    with pytest.raises(comum.Erro, match="voltei"): cli.c_atualizar(Ver)
+    assert ler() == "dois" and C.g(C.c, "rev-parse", "HEAD") == antes
+    (C.c / "motor.txt").write_text("mexi")   # mudança não salva: não toca
+    with pytest.raises(comum.Erro, match="não salvas"): cli.c_atualizar(Ver)
+    assert ler() == "mexi"
+
+
+def test_atualizar_de_dois_lugares_e_conflito(copia, tmp_path):
+    C = copia; r = tmp_path / "particular.git"; C.g(tmp_path, "clone", "-q", "--bare", str(C.c), str(r)); C.g(C.c, "remote", "add", "origin", str(r))
+    outro = tmp_path / "outro"; C.g(tmp_path, "clone", "-q", str(r), str(outro)); C.salva(outro, "marca.txt", "nova"); C.g(outro, "push", "-q"); C.salva(C.o, "motor.txt", "dois")
+    cli.c_atualizar(Ver); assert (C.c / "marca.txt").read_text() == "nova" and (C.c / "motor.txt").read_text() == "dois"
+    C.salva(C.c, "motor.txt", "aqui"); C.salva(C.o, "motor.txt", "la"); C.salva(outro, "marca.txt", "outra"); C.g(outro, "push", "-q"); antes = C.g(C.c, "rev-parse", "HEAD")
+    with pytest.raises(comum.Erro, match="motor.txt"): cli.c_atualizar(Ver)
+    assert C.g(C.c, "rev-parse", "HEAD") == antes and not C.g(C.c, "status", "--porcelain")
+
+
+def test_comecar(copia, monkeypatch, capsys):
+    """Nunca impede o uso, espera vídeo em andamento e só faz o passo a passo uma vez."""
+    import shutil
+    C = copia; monkeypatch.setattr(cli.subprocess, "run", (lambda f: lambda x, **k: type("R", (), {"returncode": 0}) if "comecar" in x else f(x, **k))(cli.subprocess.run))
+    def fala(**k): cli.c_comecar(type("A", (Ver,), k)); return capsys.readouterr().out
+    C.salva(C.o, "motor.txt", "dois"); d = C.c / "videos/v"; d.mkdir(); comum.gravar(d / "pedido.json", {"estilo": "karaoke", "sha256": ""})
+    monkeypatch.setattr(cli, "Projeto", lambda x: comum.Projeto(str(x)))
+    assert "vídeo em andamento (v)" in fala() and (C.c / "motor.txt").read_text() == "um"
+    shutil.rmtree(d); assert "Atualizada" in fala()
+    C.g(C.c, "remote", "set-url", "esteira", str(C.c / "nada")); assert "usar assim mesmo" in fala()
+    assert "PRIMEIRA VEZ" in fala(sem_atualizar=True); fala(pronto=True); assert "PRIMEIRA VEZ" not in fala(sem_atualizar=True)
+
+
 def test_motivos_em_portugues():
     assert midia.motivo({"label": "retake", "note": "superseded by #8"}) == "tomada repetida; recomeça no bloco 8"
     assert midia.motivo({"label": "false_start", "note": ""}) == "começo falso"

@@ -270,27 +270,61 @@ def c_demonstracao(a):
 
 
 def c_atualizar(a):
-    """Traz as melhorias da esteira original para esta cópia. O que é só desta cópia (marca, regras, vídeos, estilos próprios) não muda."""
+    """Traz as novidades do GitHub: do repositório desta pasta e, numa cópia de marca, também da esteira original. O que é só desta cópia não muda. Devolve o que mudou."""
     def git(*x, ok=False):
-        r = subprocess.run(["git", "-C", str(RAIZ), *x], capture_output=True, text=True)
+        try: r = subprocess.run(["git", "-C", str(RAIZ), *x], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        except (OSError, subprocess.TimeoutExpired): raise Erro("O GitHub não respondeu." if x[0] == "fetch" else "O git não respondeu.")
         if r.returncode and not ok: raise Erro(f"O git recusou ({x[0]}):\n{(r.stderr or r.stdout).strip()[-900:]}")
         return r
-    remotos = git("remote").stdout.split(); r = next((x for x in ("esteira", "origin") if x in remotos), None)
-    if not r: raise Erro("Esta cópia não sabe de onde se atualizar. Ligue-a à original:\n  git remote add esteira https://github.com/fabiopapais/video-edit.git")
+    remotos = git("remote").stdout.split(); fontes = [x for x in ("origin", "esteira") if x in remotos]
+    if not fontes: raise Erro("Esta cópia não sabe de onde se atualizar. Ligue-a à original:\n  git remote add esteira https://github.com/fabiopapais/video-edit.git")
+    if (ramo := git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()) != "main": raise Erro(f"Esta pasta está no ramo {ramo}, e não no main.")
     if git("status", "--porcelain", "--untracked-files=no").stdout.strip(): raise Erro("Há mudanças ainda não salvas no git. Salve (commit) antes de atualizar.")
-    git("fetch", "-q", r, "main"); alvo = f"{r}/main"; antes = git("rev-parse", "HEAD").stdout.strip()
-    novas = git("log", "--no-merges", "--format=- %s", f"HEAD..{alvo}").stdout.strip()
-    if not novas: print("Já está atualizada."); return
-    print(f"Novidades:\n{novas}")
-    if a.ver: return
-    m = git("merge", "--no-edit", "-q", alvo, ok=True)
-    if m.returncode:
-        x = git("diff", "--name-only", "--diff-filter=U", ok=True).stdout.split(); git("merge", "--abort", ok=True)
-        raise Erro("Nada foi mudado. " + (f"Estes arquivos foram alterados aqui e na original ao mesmo tempo: {', '.join(x)}" if x else f"O git recusou:\n{(m.stderr or m.stdout).strip()[-900:]}"))
+    antes = git("rev-parse", "HEAD").stdout.strip(); vindo = []
+    for r in fontes:
+        # a última fonte é a esteira original; a cópia particular pode ainda não ter nada no GitHub
+        if git("fetch", "-q", r, "main", ok=r != fontes[-1]).returncode: print(f"Aviso: não consegui ler {r} no GitHub."); continue
+        if git("rev-list", "--count", f"HEAD..{r}/main").stdout.strip() != "0": vindo.append(f"{r}/main")
+    if not vindo: print("Já está atualizada."); return
+    print("Novidades:\n" + (git("log", "--no-merges", "--format=- %s", *vindo, "^HEAD").stdout.strip() or "- só junções de versões"))
+    if getattr(a, "ver", False): return
+    for alvo in vindo:
+        m = git("merge", "--no-edit", "-q", alvo, ok=True)
+        if m.returncode:
+            x = git("diff", "--name-only", "--diff-filter=U", ok=True).stdout.split(); git("merge", "--abort", ok=True); git("reset", "-q", "--keep", antes)
+            raise Erro("Nada foi mudado. " + (f"Estes arquivos foram alterados aqui e no GitHub ao mesmo tempo: {', '.join(x)}" if x else f"O git recusou:\n{(m.stderr or m.stdout).strip()[-900:]}"))
     t = subprocess.run([str(RAIZ / "testes/rodar.sh")], capture_output=True, text=True)
     if t.returncode:
         git("reset", "-q", "--keep", antes); raise Erro("A versão nova não passou nos testes desta cópia, então voltei para a anterior:\n" + "\n".join(l for l in t.stdout.splitlines() if l.startswith(("FAILED", "ERROR", "E  ")))[-900:])
     print("Atualizada e testada. Vídeos em andamento: gere a revisão de novo antes de finalizar.")
+    mudou = git("diff", "--name-only", antes, "HEAD").stdout.split()
+    if any(x == "CLAUDE.md" or x.startswith(".claude/") for x in mudou): print("As instruções mudaram: leia CLAUDE.md de novo.")
+    if "instalar.sh" in mudou: print("A instalação mudou: rode ./instalar.sh de novo.")
+
+
+def em_andamento():
+    """Vídeos começados e não entregues, mexidos nos últimos 7 dias: mudar o motor no meio deles mudaria o que a pessoa aprovou."""
+    import pagina
+    return [f.parent.name for f in sorted(VIDEOS.glob("*/pedido.json")) if pagina.estado(Projeto(f.parent))[0] != "pronto" and time.time() - max(x.stat().st_mtime for x in f.parent.iterdir()) < 7 * 86400]
+
+
+def c_comecar(a):
+    """Início de cada conversa: tenta atualizar, sem nunca impedir o uso, e diz se é a primeira vez neste computador."""
+    feito = VIDEOS / ".configurado"; VIDEOS.mkdir(exist_ok=True)
+    if a.pronto: feito.touch(); print("Primeira configuração concluída."); return
+    if not a.sem_atualizar:
+        with open(VIDEOS / ".ocupado", "w") as trava:
+            try:
+                fcntl.flock(trava, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if x := em_andamento(): print(f"Atualização adiada: há vídeo em andamento ({', '.join(x)}).")
+                else: c_atualizar(a)
+            except BlockingIOError: print("Atualização adiada: há uma tarefa da esteira rodando.")
+            except Erro as e: print(f"Não atualizei agora; dá para usar assim mesmo. Motivo: {e}")
+        sys.stdout.flush()   # o resto roda com o código que acabou de chegar
+        return subprocess.run([sys.executable, str(RAIZ / "motor/cli.py"), "comecar", "--sem-atualizar"]).returncode
+    print(flush=True)
+    if feito.exists() or list(VIDEOS.glob("*/pedido.json")): return c_status(a)
+    print(f"PRIMEIRA VEZ neste computador. Siga o passo a passo 'Primeira vez' de CLAUDE.md.\nMarca: {'já configurada' if (MARCA / 'marca.json').exists() else 'nenhuma ainda'}.")
 
 
 def c_musica(a):
@@ -381,7 +415,8 @@ def main():
     c("criar-estilo", c_criar_estilo, "copia um estilo da casa para virar outro", (["id"], {}), (["--base"], {"required": True}), M, *[([f"--{x}"], {}) for x in ("nome", "resumo", "bom-para", "letra", "musica")])
     c("minha-marca", c_minha_marca, "configura a sua marca: nome, @, cores, logo e letra", *[([f"--{x}"], {"help": h}) for x, h in (("nome", None), ("descricao", "ex.: Cafés especiais"), ("perfil", "ex.: @cafedaserra"), ("cor", "cor principal, ex.: #1f4e79"), ("destaque", "segunda cor"), ("logo", "SVG ou PNG sem fundo"), ("logo-escuro", "versão para fundo escuro"), ("letra", "arquivo .ttf ou .otf"))])
     c("demonstracao", c_demonstracao, "mostra um estilo com a sua marca, sem precisar de vídeo", (["estilo"], {"nargs": "?"}), M, (["--amostra"], {"action": "store_true", "help": "usa como prévia do estilo na página"}))
-    c("atualizar", c_atualizar, "traz as melhorias da esteira original", (["--ver"], {"action": "store_true", "help": "só lista as novidades"}))
+    c("comecar", c_comecar, "início de conversa: tenta atualizar e diz se é a primeira vez", (["--pronto"], {"action": "store_true", "help": "marca a primeira configuração como concluída"}), (["--sem-atualizar"], {"action": "store_true"}))
+    c("atualizar", c_atualizar, "traz as novidades do GitHub", (["--ver"], {"action": "store_true", "help": "só lista as novidades"}))
     c("abrir", c_abrir, "abre a página da esteira no navegador, no projeto se houver um", (["projeto"], {"nargs": "?"}))
     a = q.parse_args()
     try:

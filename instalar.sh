@@ -64,4 +64,4 @@ diz "Modelo de transcrição (3 GB, fica neste computador)"
 diz "Conferência"
 chmod +x "$AQUI/esteira"
 "$AQUI/esteira" checar
-echo; echo "Pronto. Abra o Claude nesta pasta e diga: abre a página da esteira."
+echo; echo "Pronto. Abra o Claude nesta pasta e diga: vamos começar."

@@ -28,13 +28,15 @@ Depois diga ao Claude, nessa pasta: "configura a minha marca".
 
 ## Trazer as melhorias
 
-Na cópia, peça "atualiza a esteira" ou rode `./esteira atualizar` (`--ver` só mostra as novidades). O comando:
+No começo de cada conversa o Claude roda `./esteira comecar`, que tenta atualizar sozinho. Para fazer na hora, peça "atualiza a esteira" ou rode `./esteira atualizar` (`--ver` só mostra as novidades). O comando:
 
 1. para se houver mudança não salva;
-2. traz as novidades da original;
+2. traz o que houver de novo no GitHub da própria cópia (útil em dois computadores) e na original;
 3. roda os testes com a marca da cópia e, se falharem, volta para a versão anterior.
 
-Não é automático de propósito: uma mudança no motor pode mudar a cara dos vídeos, e quem usa a marca escolhe a hora. Depois, olhe um estilo com `./esteira demonstracao` e salve com `git push`.
+A atualização do começo da conversa nunca impede o uso: sem internet ou com algum problema, a esteira segue na versão que está. Ela também espera se houver vídeo em andamento nos últimos 7 dias, para não mudar a cara de algo já aprovado.
+
+Uma mudança no motor pode mudar a cara dos próximos vídeos. Na dúvida, olhe um estilo com `./esteira demonstracao`. Para guardar a versão atualizada no GitHub da cópia, `git push`.
 
 ## Onde fazer cada mudança
 

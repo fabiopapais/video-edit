@@ -11,7 +11,7 @@ Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: tr
 
 ## Etapa 0: pedido
 
-1. Rode `./esteira status`. Se já houver projeto desse vídeo, continue de onde parou.
+1. Rode `./esteira comecar`, se ainda não rodou nesta conversa; senão, `./esteira status`. Se já houver projeto desse vídeo, continue de onde parou.
 2. Leia `REGRAS.md` e, se existirem, `marca/marca.json` e `marca/REGRAS.md`.
 3. Falta o vídeo? Peça para colocar em `entrada/`. Se houver só um arquivo novo lá, use-o.
    O pedido pode vir da página `comece-aqui.html`, já com vídeo, estilo, música e marca: siga como está escrito. "Abre a página da esteira" é `./esteira abrir`.
@@ -75,7 +75,7 @@ Pergunte se aprova o corte e o plano. Não avance por conta própria.
 | Só a capa | ajuste `capa` no roteiro e rode `./esteira capa <projeto>` |
 | Liberar espaço | `./esteira limpar <projeto>` mostra quanto; apague com `--sim` só depois do ok |
 | "Sempre faça assim" | uma linha em `marca/REGRAS.md` |
-| "Atualiza a esteira" | `./esteira atualizar --ver`, conte as novidades e, com o ok, `./esteira atualizar` |
+| "Atualiza a esteira" | `./esteira atualizar` e conte as novidades |
 
 ## Quando der errado
 

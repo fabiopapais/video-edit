@@ -25,7 +25,9 @@ Baixa cerca de 6 GB. Precisa de 16 GB de memória. O Windows de verdade ainda n�
 
 ## Usar
 
-**Abra o Claude nesta pasta e diga "abre a página da esteira".** Ou abra [`comece-aqui.html`](comece-aqui.html) no navegador, com dois cliques. O GitHub não mostra essa página; é preciso ter baixado a pasta.
+**Abra o Claude nesta pasta e diga "vamos começar".** Na primeira vez, ele confere a instalação, pergunta da sua marca e ajuda com o primeiro vídeo. Em toda conversa, procura atualizações sozinho.
+
+Para ver a página da esteira, diga "abre a página da esteira" ou abra [`comece-aqui.html`](comece-aqui.html) no navegador, com dois cliques. O GitHub não mostra essa página; é preciso ter baixado a pasta.
 
 Tudo está nela: montar o pedido, acompanhar e aprovar os vídeos, ver estilos e músicas, configurar a marca, instalar passo a passo e resolver problemas.
 

@@ -6,6 +6,26 @@ Para editar, mudar ou renderizar um vídeo, use a skill `editar-video`. Para um 
 
 Antes de cada vídeo, leia `REGRAS.md` e, se existirem, `marca/marca.json` (de quem é a marca) e `marca/REGRAS.md` (correções que a pessoa já fez).
 
+## Ao começar cada conversa
+
+Antes de responder ao primeiro pedido, rode `./esteira comecar`. Ele tenta atualizar pelo GitHub e diz se é a primeira vez neste computador.
+
+- **Atualizou:** conte as novidades em uma frase, faça o que ele mandar (reler este arquivo, rodar o instalador) e siga com o pedido.
+- **Já estava atualizada:** não comente.
+- **Não atualizou** (sem internet, mudança não salva, vídeo em andamento, teste que falhou): siga com o pedido, sem insistir nem forçar. Só comente se a pessoa precisar decidir algo.
+- **"PRIMEIRA VEZ"** ou **"ainda não foi instalada":** faça o passo a passo abaixo.
+
+### Primeira vez
+
+Conduza a pessoa, um passo por mensagem, sem despejar a lista. Se ela já chegou com um pedido de vídeo, faça o passo 1, pergunte da marca e vá para o vídeo. Se veio só mexer no código, pule.
+
+1. **Instalação.** Rode `./esteira checar`. Se não estiver instalada, avise que baixa uns 6 GB e demora, e com o ok rode `./instalar.sh` em segundo plano. Se ele pedir um comando com `sudo`, mostre o comando para a pessoa rodar e continue depois. Só siga com "Tudo certo".
+2. **Página.** Rode `./esteira abrir` e explique em duas frases: ali ela monta o pedido, aprova e assiste; aqui ela cola o pedido e conversa.
+3. **Marca.** Pergunte se quer usar uma marca. Se sim, peça de uma vez nome, o que faz, @, logo (em `entrada/`) e cores, siga `marca/LEIA-ME.md` e mostre dois estilos prontos com ela. Se não, os vídeos saem neutros e dá para configurar depois. Se já houver marca, só confirme.
+4. **Primeiro vídeo.** Peça o arquivo em `entrada/`, recomende um estilo pelo assunto e use a skill `editar-video`.
+
+Com os passos 1 a 3 resolvidos, rode `./esteira comecar --pronto`, para não repetir isso nas próximas conversas.
+
 ## Fluxo
 
 0. **Pedido:** vídeo em `entrada/` + estilo + instruções.
@@ -41,5 +61,5 @@ Quando a pessoa corrigir algo que vale para os próximos vídeos, acrescente uma
 
 O motor é um só; cada marca é uma cópia dele com a própria pasta `marca/`. Detalhes: `guia/copias.md`.
 
-- Se `git remote` mostra `esteira`, esta pasta é uma **cópia de marca**. Não mude aqui `motor/`, os estilos que vieram com a esteira, `guia/`, `testes/`, `README.md`, `REGRAS.md` nem este arquivo: faça a melhoria na original e traga com `./esteira atualizar`. Mudar dos dois lados cria conflito.
+- Se `git remote` mostra `esteira`, esta pasta é uma **cópia de marca**. Não mude aqui `motor/`, os estilos que vieram com a esteira, `guia/`, `testes/`, `README.md`, `REGRAS.md` nem este arquivo: faça a melhoria na original e traga com `./esteira atualizar` (o começo de cada conversa já tenta). Mudar dos dois lados cria conflito.
 - Na original, nunca escreva nome, cor, logo, fala ou imagem de um cliente: ela é pública.
