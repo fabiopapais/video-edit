@@ -269,3 +269,23 @@ def test_motivos_em_portugues():
 @pytest.mark.parametrize("f", sorted((RAIZ / "motor").rglob("*.py")) + sorted((RAIZ / "estilos").glob("*/*.py")), ids=lambda f: f"{f.parent.name}/{f.name}")
 def test_codigo_sem_erro_de_escrita(f):
     compile(f.read_text(), str(f), "exec")
+
+
+def test_reducao_de_ruido_tem_reserva_e_nao_muda_o_tempo(tmp_path, monkeypatch):
+    import ruido
+    monkeypatch.setattr(ruido, "redutor", lambda: None)   # sem internet: cai na limpeza simples
+    f = tmp_path / "v.wav"; midia.grava_wav(f, np.random.default_rng(1).normal(0, .01, comum.SR * 2).astype("f4"))
+    for n in ruido.NIVEIS: x, usou = ruido.limpar(f, n); assert len(x) == comum.SR * 2 and not usou
+
+
+def test_redutor_de_ruido_baixa_o_fundo_no_tempo_certo(tmp_path):
+    import ruido
+    if not ruido.redutor(): pytest.skip("sem o redutor de ruído")
+    f = tmp_path / "v.wav"; midia.grava_wav(f, np.random.default_rng(1).normal(0, .01, comum.SR * 3).astype("f4"))
+    x, usou = ruido.limpar(f, "forte"); assert usou and len(x) == comum.SR * 3 and ruido.fundo(x) < ruido.fundo(midia.pcm(f)) - 10
+
+
+def test_programa_diferente_do_testado_nao_roda(tmp_path, monkeypatch):
+    import io, ruido
+    monkeypatch.setenv("HEDITOR_HOME", str(tmp_path)); monkeypatch.setattr(ruido.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"outro"))
+    assert ruido.redutor() is None and not list((tmp_path / "redutor").iterdir())

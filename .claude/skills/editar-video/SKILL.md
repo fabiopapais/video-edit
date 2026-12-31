@@ -40,7 +40,7 @@ Tempos medidos em um computador de 20 núcleos, para um vídeo final de 45 s: tr
 **3. Cortar.** `./esteira cortar <projeto>`. Leia o que ele aponta:
 - *Palavra com `?`* ou *DIFERENÇA*: decida pelo contexto. Corrija só o campo `word` em `palavras.json` (nunca os tempos nem a quantidade). Se o contexto não resolver, pergunte na revisão.
 - *Palavra sumida na emenda*: volte ao `corte.json` e dê mais folga.
-- Zumbido constante de fundo: o comando mede e escolhe a limpeza; fica em `pedido.json` (`leve` ou `forte`).
+- Ruído de fundo: o comando mede, escolhe o nível (`leve` ou `forte`) e mostra quanto baixou. Se avisar que o redutor não está disponível, conte à pessoa que a limpeza foi a simples.
 
 **4. Escrever o roteiro.** `roteiro.json` diz o que aparece e em qual palavra. Leia `roteiro.md` (nesta pasta) antes. Depois `./esteira conferir <projeto>` até dar "Roteiro válido".
 
@@ -71,6 +71,7 @@ Pergunte se aprova o corte e o plano. Não avance por conta própria.
 | Outro estilo | `./esteira estilo <projeto> karaoke`, depois `revisao`, ok e `finalizar`. As versões anteriores ficam. |
 | Com ou sem a marca | `./esteira marca <projeto> sem` (ou `assinatura`, `completa`), depois `revisao`, ok e `finalizar` |
 | Outra música | `./esteira musica <projeto> 126` e `finalizar`. Não pede nova aprovação do corte. |
+| Tirar mais ruído, ou a voz ficou abafada | `./esteira ruido <projeto> forte` (ou `leve`, `sem`): refaz só a voz, a pessoa ouve a prévia, e `finalizar`. Não pede nova aprovação do corte. |
 | Mudar texto ou arte | edite `roteiro.json`, `revisao`, ok, `finalizar` |
 | Só a capa | ajuste `capa` no roteiro e rode `./esteira capa <projeto>` |
 | Liberar espaço | `./esteira limpar <projeto>` mostra quanto; apague com `--sim` só depois do ok |

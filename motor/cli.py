@@ -75,8 +75,23 @@ def c_cortar(a):
     for t in m["trechos"]: print(f"  {t['saida'][0]:6.2f} a {t['saida'][1]:6.2f}  {t['fala']}")
     print("\nPalavras no corte (tempo):\n" + " ".join(f"[{w['start']:.2f}]{w['word']}" + (f"({w['p']:.0%}?)" if w["p"] < .6 else "") for w in W))
     for d in ler(p.trab / "diferencas.json", []): print(f"DIFERENÇA em {d['tempo']:.2f}: antes do corte '{d['antes']}', depois '{d['no_corte']}'")
+    _ruido(p)
     for t, d in m["pausas_longas"]: print(f"PAUSA de {d:.2f} s em {t:.2f}")
     print(f"\nPrévia: {p.aprovar / 'previa-do-corte.mp4'}\nAgora: corrigir palavras.json (só o texto) e escrever roteiro.json.")
+
+
+def _ruido(p):
+    r = ler(p.trab / "ruido.json", {})
+    if r: print(f"Ruído de fundo: {r['antes_db']} dB virou {r['depois_db']} dB (limpeza '{r['nivel']}')." + ("" if r["redutor"] or r["nivel"] == "sem" else " AVISO: o redutor de ruído não está disponível (sem internet?); foi usada a limpeza simples."))
+
+
+def c_ruido(a):
+    """Refaz só a voz de um vídeo já cortado: imagem, palavras, tempos e aprovação continuam."""
+    import midia
+    p = Projeto(a.projeto); T = ler(p.comum / "corte-medido.json")["trechos"]
+    if not (p.trab / "base.mov").exists() or not (p.comum / "camera-src.mp4").exists(): raise Erro("Os arquivos de trabalho deste vídeo foram apagados. Rode ./esteira cortar antes.")
+    p.pedido["limpeza"] = a.nivel; p.salvar(); midia.voz(p, T); midia.previa(p); _ruido(p)
+    print(f"Prévia com o som novo: {p.aprovar / 'previa-do-corte.mp4'}\nPara valer no vídeo pronto: ./esteira finalizar {p.nome}")
 
 
 def c_conferir(a):
@@ -386,6 +401,7 @@ def c_checar(a):
     try: import capa; r = subprocess.run([sys.executable, "-c", teste, capa._chrome()], capture_output=True, text=True); ruim = next((l for l in r.stderr.splitlines() if "shared librar" in l), (r.stderr.strip().splitlines() or ["não abriu"])[-1]) if r.returncode else ""
     except Erro as e: ruim = str(e)
     t("navegador do render", not ruim, ruim + ". No Ubuntu: sudo apt-get install -y libnss3 libatomic1")
+    import ruido; print("ok      redução de ruído" if ruido.redutor() else "AVISO   redução de ruído: não baixou (sem internet?) ou não há versão para este computador; a esteira usa uma limpeza mais simples")
     gb, mt = memoria_total(), modelo_de_transcricao(); print(f"--      memória: {gb:.0f} GB; transcrição com o modelo {mt}" + ("" if mt == "large-v3" else ", menor, para caber neste computador"))
     if gb < 6: print("AVISO   memória curta: pode falhar no meio. No Windows, veja 'Memória no Windows' em comece-aqui.html")
     import marca
@@ -407,7 +423,7 @@ def main():
     P = (["projeto"], {}); M = (["--marca"], {"choices": list(MARCAS), "help": "quanto da marca aparece; sem isso, o padrão do estilo"})
     c("checar", c_checar, "confere a instalação"); c("status", c_status, "mostra os projetos e em que pé estão"); c("estilos", c_estilos, "catálogo de estilos e músicas", (["--heditor"], {"action": "store_true", "help": "lista os estilos do heditor"}))
     c("novo", c_novo, "etapa 0: cria o projeto", (["video"], {}), (["--estilo"], {"required": True}), (["--nome"], {}), M, (["--musica"], {"help": "número do catálogo, arquivo ou 'sem'"}), (["--instrucoes"], {}))
-    c("transcrever", c_transcrever, "etapa 1: transcreve e propõe o corte", P); c("cortar", c_cortar, "etapa 1: corta conforme corte.json", P); c("conferir", c_conferir, "etapa 1: valida roteiro.json", P)
+    c("transcrever", c_transcrever, "etapa 1: transcreve e propõe o corte", P); c("cortar", c_cortar, "etapa 1: corta conforme corte.json", P); c("ruido", c_ruido, "muda a redução de ruído sem refazer o corte", P, (["nivel"], {"choices": ["sem", "leve", "forte"]})); c("conferir", c_conferir, "etapa 1: valida roteiro.json", P)
     c("revisao", c_revisao, "etapa 1: gera a página para aprovar", P); c("quadros", c_quadros, "mostra quadros em tempos escolhidos", P, (["tempos"], {"help": "ex.: 1.2,5,9.8"}))
     c("aprovar", c_aprovar, "registra o ok do usuário", P, (["--disse"], {"required": True, "help": "o que o usuário respondeu"})); c("finalizar", c_finalizar, "etapa 2: vídeo, capa e relatório", P)
     c("estilo", c_estilo, "troca o estilo mantendo corte e roteiro", P, (["estilo"], {}), (["--musica"], {}), M); c("marca", c_marca, "muda quanto da marca aparece", P, (["marca"], {"choices": list(MARCAS)})); c("musica", c_musica, "troca a música", P, (["musica"], {})); c("capa", c_capa, "refaz só a capa", P); c("limpar", c_limpar, "apaga arquivos intermediários", P, (["--sim"], {"action": "store_true"}))
@@ -420,7 +436,7 @@ def main():
     c("abrir", c_abrir, "abre a página da esteira no navegador, no projeto se houver um", (["projeto"], {"nargs": "?"}))
     a = q.parse_args()
     try:
-        if a.cmd in ("transcrever", "cortar", "revisao", "quadros", "finalizar", "capa", "demonstracao"):
+        if a.cmd in ("transcrever", "cortar", "ruido", "revisao", "quadros", "finalizar", "capa", "demonstracao"):
             with vez(): return a.fn(a) or 0
         return a.fn(a) or 0
     except Erro as e: print(f"\nPARE: {e}", file=sys.stderr); return 1

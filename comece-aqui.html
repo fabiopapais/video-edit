@@ -161,6 +161,7 @@ cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema
       <li>Deixe um espaço acima da cabeça: é onde entram as palavras grandes.</li>
       <li>Até 15 minutos de gravação. O ideal é o vídeo final ter menos de 90 segundos.</li></ul></div>
     <div><h3>Se algo der errado</h3><ul style="margin-top:12px">
+      <li><b>Barulho de fundo ou voz abafada:</b> a esteira já reduz o ruído sozinha, no seu computador. Peça “tira mais o ruído” ou “deixa a voz mais natural” para mudar a força.</li>
       <li>Diga ao Claude: “deu erro, veja o que aconteceu”. Nada do que já foi entregue é apagado.</li>
       <li><b>O render para no meio ou aparece “Killed”:</b> faltou memória. Feche programas pesados e tente de novo.</li>
       <li><b>Atualizações:</b> no começo de cada conversa, o Claude procura novidades no GitHub e atualiza sozinho. Se não der, continua na versão que você tem. Com vídeo em andamento, espera ele ficar pronto.</li>
@@ -181,7 +182,7 @@ cd video-edit && ./instalar.sh</pre></div><p>Se faltar algum programa do sistema
 <script>
 {
 const $ = s => document.querySelector(s), h = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), url = p => h(p.split('/').map(encodeURIComponent).join('/'));
-const EXEMPLOS = ['Que estilos combinam com este vídeo?', 'Troca a música por uma mais calma', 'Refaz no estilo karaokê', 'Faz uma versão sem a marca', 'Coloca a foto produto.jpg quando eu falo do preço', 'Muda o texto da capa', 'Tira a palavra tal da tela', 'Escreve "me chama no direct" no final', 'Nunca escreva o nome da loja em maiúsculas', 'Limpa os arquivos intermediários', 'Em que pé está o meu vídeo?', 'Atualiza a esteira'];
+const EXEMPLOS = ['Que estilos combinam com este vídeo?', 'Troca a música por uma mais calma', 'Refaz no estilo karaokê', 'Faz uma versão sem a marca', 'Coloca a foto produto.jpg quando eu falo do preço', 'Muda o texto da capa', 'Tira mais o ruído do fundo', 'Tira a palavra tal da tela', 'Escreve "me chama no direct" no final', 'Nunca escreva o nome da loja em maiúsculas', 'Limpa os arquivos intermediários', 'Em que pé está o meu vídeo?', 'Atualiza a esteira'];
 let D, escolha = {estilo: ''}, quadro = 0;
 const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
 const est = () => D.estilos.find(e => e.id === $('#f-estilo').value) || D.estilos[0], apelido = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');

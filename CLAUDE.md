@@ -50,7 +50,7 @@ Com os passos 1 a 3 resolvidos, rode `./esteira comecar --pronto`, para não rep
 
 ## Onde as coisas estão
 
-- `motor/`: código. `cli.py` (comandos), `marca.py` (lê a marca), `midia.py` (transcrição, corte, recorte da pessoa), `roteiro.py` (valida o plano), `palco.py`/`karaoke.py`/`classico.py` (três motores de tela), `construir.py`, `trilha.py`, `capa.py`, `revisao.py`, `verificar.py`, `demonstracao.py`, `pagina.py` (dados de `comece-aqui.html`).
+- `motor/`: código. `cli.py` (comandos), `marca.py` (lê a marca), `midia.py` (transcrição, corte, recorte da pessoa), `roteiro.py` (valida o plano), `palco.py`/`karaoke.py`/`classico.py` (três motores de tela), `construir.py`, `trilha.py`, `ruido.py` (redução de ruído), `capa.py`, `revisao.py`, `verificar.py`, `demonstracao.py`, `pagina.py` (dados de `comece-aqui.html`).
 - `estilos/<id>/`: `estilo.json` + `tema.py`. Para criar um: `guia/novo-estilo.md`.
 - `estilos/heditor.json`: estilos do heditor em português; `motor/desenhos/`: os que já saem prontos, quase todos sobre a base `tela.py`. Uso: `.claude/skills/editar-video/heditor.md`.
 - `marca/`: tudo o que é de quem usa. Como preencher: `marca/LEIA-ME.md`.

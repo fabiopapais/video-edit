@@ -53,4 +53,4 @@ São 14 que saem prontos, e mais uns 30 que o Claude desenha para cada vídeo. E
 
 ## Créditos
 
-A renderização é do [heditor](https://github.com/pycodebr/heditor) e do HyperFrames; a transcrição, do faster-whisper; o recorte da pessoa, do MediaPipe. As músicas são do [Mixkit](https://mixkit.co/license/#musicFree), baixadas na hora do uso. A letra da página é a Geist (licença OFL, em `guia/pagina/`).
+A renderização é do [heditor](https://github.com/pycodebr/heditor) e do HyperFrames; a transcrição, do faster-whisper; o recorte da pessoa, do MediaPipe; a redução de ruído, do DeepFilterNet. As músicas são do [Mixkit](https://mixkit.co/license/#musicFree), baixadas na hora do uso. A letra da página é a Geist (licença OFL, em `guia/pagina/`).

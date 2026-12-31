@@ -4,7 +4,7 @@ Para quem for mexer no código. O uso normal não precisa disto.
 
 0. **Marca** (`marca.py`): lê `marca/marca.json`, completa as cores que faltam conferindo o contraste e gera cada versão do logo. É o único lugar do código que sabe de marca.
 1. **Transcrição** (`midia.transcrever`): copia o original no tamanho necessário para o vídeo final (`tamanho_de_trabalho`: 4K em pé vira 1080x1920), a 30 quadros constantes, converte HDR se houver, mede o ruído, separa a fala em blocos entre silêncios e transcreve cada um com faster-whisper, no computador.
-2. **Corte** (`midia.cortar`): junta os blocos escolhidos em `corte.json`, exato por quadro, com 30 ms de suavização no som em cada emenda, voz em -14 LUFS e enquadramento 9:16 pelo rosto. Depois transcreve o resultado de novo, para achar palavras comidas pelo corte.
+2. **Corte** (`midia.cortar`): junta os blocos escolhidos em `corte.json`, exato por quadro, com redução de ruído (`ruido.py`), 30 ms de suavização no som em cada emenda, voz em -14 LUFS e enquadramento 9:16 pelo rosto. Depois transcreve o resultado de novo, para achar palavras comidas pelo corte.
 3. **Roteiro** (`roteiro.resolver`): troca as palavras citadas em `roteiro.json` por tempos e recusa o que não foi dito.
 4. **Tela** (`construir` + motor + `estilos/<id>/tema.py`): gera uma página animada (HyperFrames) que o heditor renderiza quadro a quadro. Nos estilos `heditor:<id>`, a página vem de `motor/desenhos/<id>.py` ou de `videos/<projeto>/sob-medida/<id>/desenho.py`.
 5. **Som** (`trilha`): alinha a subida da música com a virada do vídeo. A mixagem é transcrita e comparada com a voz limpa; onde a música atrapalha, ela abaixa só ali.
@@ -15,6 +15,7 @@ Para quem for mexer no código. O uso normal não precisa disto.
 ## Dependências
 
 - [heditor](https://github.com/pycodebr/heditor), versão fixada em `instalar.sh`. A esteira usa os comandos `produce`, `lint`, `preview`, `render` e `asr-check` e adapta dois trechos ao rodar, sem alterar os arquivos dele: o recorte da pessoa nas emendas (`midia.pessoa`) e o limitador de som em ffmpeg antigo (`acabamento.py`).
+- [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) 0.5.6, o redutor de ruído: um programa só, com o modelo dentro, baixado em `~/.heditor/redutor/` e conferido pela soma. Roda na máquina (7 s para 70 s de som, 70 MB de memória). O nível limita quanto o ruído baixa: `leve` 12 dB, `forte` 24 dB. Sem ele, entra o filtro do ffmpeg.
 - Node 22, ffmpeg e o ambiente Python em `~/.heditor/venv`.
 
 ## Memória e disco

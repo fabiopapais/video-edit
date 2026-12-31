@@ -61,6 +61,9 @@ fi
 diz "Modelo de transcrição (de 0,5 a 3 GB, conforme a memória; fica neste computador)"
 PYTHONPATH="$AQUI/motor" "$CASA/venv/bin/python" -c 'from comum import modelo_de_transcricao as m; from faster_whisper.utils import download_model; download_model(m()); print("ok:", m())'
 
+diz "Redutor de ruído (36 MB; roda neste computador)"
+PYTHONPATH="$AQUI/motor" "$CASA/venv/bin/python" "$AQUI/motor/ruido.py"
+
 diz "Conferência"
 chmod +x "$AQUI/esteira"
 "$AQUI/esteira" checar

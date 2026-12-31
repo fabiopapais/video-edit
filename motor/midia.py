@@ -3,7 +3,6 @@ import inspect, os, wave
 from comum import *
 import numpy as np
 
-LIMPEZA = {"leve": "highpass=f=80", "forte": "highpass=f=160,highpass=f=160,afftdn=nr=8:nf=-42"}
 
 
 def pcm(src, filtro=None, sr=SR):
@@ -136,8 +135,28 @@ def enquadramento(p, video):
     return f"scale={int(lw + .5) // 2 * 2}:{int(lh + .5) // 2 * 2}:flags=lanczos,crop=1080:1920:{cx}:{cy}", round(x, 2)
 
 
+def voz(p, T):
+    """Limpa o ruído, junta os trechos com emenda suave e deixa a voz em -14 LUFS. Não mexe na imagem nem nos tempos."""
+    import reelkit as rk, ruido
+    c = p.comum; base = p.trab / "base.mov"; nivel = p.pedido.get("limpeza", "leve"); x, bom = ruido.limpar(base, nivel); passo = SR // FPS; r = round(.03 * SR)
+    partes = []
+    for t in T:
+        s = x[t["q0"] * passo: t["q1"] * passo]; n = (t["q1"] - t["q0"]) * passo
+        s = np.pad(s, (0, n - len(s))).copy(); s[:r] *= np.linspace(0, 1, r); s[-r:] *= np.linspace(1, 0, r); partes.append(s)
+    v = np.concatenate(partes)
+    grava_wav(p.trab / "voz-bruta.wav", v)
+    rk.loudnorm_two_pass(p.trab / "voz-bruta.wav", p.trab / "voz.wav", -14.0, -1.5, 11.0)
+    y = pcm(p.trab / "voz.wav"); grava_wav(c / "voice-raw.wav", np.pad(y, (0, max(0, len(v) - len(y))))[: len(v)])
+    gravar(p.trab / "ruido.json", {"nivel": nivel, "redutor": bom, "antes_db": ruido.fundo(pcm(base)), "depois_db": ruido.fundo(x)})
+    return partes
+
+
+def previa(p):
+    c = p.comum
+    rodar(["ffmpeg", "-v", "error", "-y", "-i", c / "camera-src.mp4", "-i", c / "voice-raw.wav", "-c:v", "libx264", "-crf", "20", "-preset", "fast", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", p.aprovar / "previa-do-corte.mp4"])
+
+
 def cortar(p):
-    import reelkit as rk
     base, T = base_30fps(p), trechos(p)
     c = p.comum; c.mkdir(parents=True, exist_ok=True); p.aprovar.mkdir(exist_ok=True)
     vf, _ = enquadramento(p, base)
@@ -145,22 +164,16 @@ def cortar(p):
     g += "".join(f"[s{i}]trim=start_frame={t['q0']}:end_frame={t['q1']},setpts=PTS-STARTPTS[v{i}];" for i, t in enumerate(T))
     g += "".join(f"[v{i}]" for i in range(len(T))) + f"concat=n={len(T)}:v=1:a=0,format=yuv420p[v]"
     rodar(["ffmpeg", "-v", "error", "-y", "-i", base, "-filter_complex", g, "-map", "[v]", "-r", "30", "-c:v", "libx264", "-crf", "14", "-preset", "fast", c / "camera-src.mp4"])
-    x = pcm(base, LIMPEZA[p.pedido.get("limpeza", "leve")]); passo = SR // FPS; r = round(.03 * SR)
-    partes, emendas, q = [], [], 0
-    for t in T:
-        s = x[t["q0"] * passo: t["q1"] * passo]; n = (t["q1"] - t["q0"]) * passo
-        s = np.pad(s, (0, n - len(s))).copy(); s[:r] *= np.linspace(0, 1, r); s[-r:] *= np.linspace(1, 0, r)
+    partes = voz(p, T); emendas, q = [], 0
+    for t, s in zip(T, partes):
         d = db10(s, SR); t["borda_db"] = [round(float(d[3:7].mean()), 1), round(float(d[-7:-3].mean()), 1)]
         t["saida"] = [round(q / FPS, 4), round((q + t["q1"] - t["q0"]) / FPS, 4)]
-        emendas.append(round(q / FPS, 4)); q += t["q1"] - t["q0"]; partes.append(s)
+        emendas.append(round(q / FPS, 4)); q += t["q1"] - t["q0"]
     v = np.concatenate(partes)
-    grava_wav(p.trab / "voz-bruta.wav", v)
-    rk.loudnorm_two_pass(p.trab / "voz-bruta.wav", p.trab / "voz.wav", -14.0, -1.5, 11.0)
-    y = pcm(p.trab / "voz.wav"); grava_wav(c / "voice-raw.wav", np.pad(y, (0, max(0, len(v) - len(y))))[: len(v)])
     nq = int(rodar(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", c / "camera-src.mp4"]).stdout.strip().strip(","))
     if nq != q:
         raise Erro(f"O corte saiu com {nq} quadros e deveria ter {q}.")
-    rodar(["ffmpeg", "-v", "error", "-y", "-i", c / "camera-src.mp4", "-i", c / "voice-raw.wav", "-c:v", "libx264", "-crf", "20", "-preset", "fast", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", p.aprovar / "previa-do-corte.mp4"])
+    previa(p)
     dur = q / FPS
     # espera: silêncio que sobrou dentro da fala
     d = db10(v, SR); alto = d > np.percentile(d, 90) - 24; sobra, ini = [], None
@@ -172,7 +185,8 @@ def cortar(p):
     m = {"duracao": dur, "quadros": q, "original_s": round(info(base)["duracao"], 2), "emendas": emendas, "trechos": T, "pausas_longas": sobra}
     antigo = ler(c / "corte-medido.json", {})
     gravar(c / "corte-medido.json", m)
-    if antigo.get("trechos") != json.loads(json.dumps(T)):   # corte novo: tudo o que depende dele precisa ser refeito
+    so_corte = lambda T: [(t["q0"], t["q1"]) for t in T]   # a limpeza do som muda as medidas, não o corte
+    if so_corte(antigo.get("trechos", [])) != so_corte(T):   # corte novo: tudo o que depende dele precisa ser refeito
         for f in ("camera-hd.mp4", "camera-alpha.webm", "matte-person.mp4", "rosto.json", "capa-candidatas.json"):
             (c / f).unlink(missing_ok=True)
         if p.f_palavras.exists():
